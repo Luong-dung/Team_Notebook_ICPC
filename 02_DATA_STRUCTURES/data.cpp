@@ -110,10 +110,59 @@ struct DataStructures {
             return f(st[k][l], st[k][r - (1 << k) + 1]);
         }
     };
+    // ==================== DSU ROLLBACK ====================
+    struct DSURollback {
+        vi parent, size;
+        vector<pair<int, int>> history;
+        int components;
+        DSURollback(int n) : parent(n + 1), size(n + 1, 1), components(n) {
+            iota(all(parent), 0);
+        }
+        int find(int u) { while (u != parent[u]) u = parent[u]; return u; }
+        int snapshot() { return sz(history); }
+        bool unite(int u, int v) {
+            u = find(u); v = find(v);
+            if (u == v) { history.pb({-1, -1}); return false; }
+            if (size[u] < size[v]) swap(u, v);
+            history.pb({v, size[u]});
+            parent[v] = u; size[u] += size[v]; components--;
+            return true;
+        }
+        void rollback(int snap) {
+            while (sz(history) > snap) {
+                auto [v, old_sz] = history.back(); history.pop_back();
+                if (v == -1) continue;
+                int u = parent[v]; parent[v] = v; size[u] = old_sz; components++;
+            }
+        }
+    };
+    // ==================== PERSISTENT SEGMENT TREE ====================
+    struct PersistentSegTree {
+        struct Node { int left, right; ll sum; };
+        vector<Node> tree;
+        PersistentSegTree() { tree.pb({0, 0, 0}); }
+        int update(int old, int l, int r, int pos, ll val) {
+            int cur = sz(tree); tree.pb(tree[old]);
+            tree[cur].sum += val;
+            if (l != r) {
+                int mid = (l + r) >> 1;
+                if (pos <= mid) tree[cur].left = update(tree[old].left, l, mid, pos, val);
+                else tree[cur].right = update(tree[old].right, mid + 1, r, pos, val);
+            }
+            return cur;
+        }
+        ll query(int id, int l, int r, int ql, int qr) {
+            if (!id || qr < l || r < ql) return 0;
+            if (ql <= l && r <= qr) return tree[id].sum;
+            int mid = (l + r) >> 1;
+            return query(tree[id].left, l, mid, ql, qr)
+                 + query(tree[id].right, mid + 1, r, ql, qr);
+        }
+    };
     // ================= LICHAO TREE (Convex-Hull trick) ==============================
     struct Line {
-        int a, b;
-        Line(int _a = 0, int _b = (long long)1e18) : a(_a), b(_b) {}
+        ll a, b;
+        Line(ll _a = 0, ll _b = 1e18) : a(_a), b(_b) {}
     };
     struct LichaoTree {
         const int MAXX;
@@ -121,7 +170,7 @@ struct DataStructures {
 
         LichaoTree(int _MAXX) : MAXX(_MAXX) { tree.assign(4 * MAXX + 5, Line()); }
 
-        int f(const Line& line, int x) { return line.a * x + line.b; }
+        ll f(const Line& line, int x) { return line.a * x + line.b; }
 
         void update(int id, int l, int r, Line line) {
             int mid = (l + r) / 2;
@@ -136,9 +185,9 @@ struct DataStructures {
             else update(id * 2 + 1, mid, r, line);
         }
 
-        int get(int id, int l, int r, int x) {
+        ll get(int id, int l, int r, int x) {
             int mid = (l + r) / 2;
-            int ans = f(tree[id], x);
+            ll ans = f(tree[id], x);
 
             if (l == r - 1) return ans;
 

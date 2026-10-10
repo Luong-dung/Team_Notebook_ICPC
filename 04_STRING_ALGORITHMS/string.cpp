@@ -14,6 +14,73 @@ struct StringHash {
             hash1[i + 1] = (hash1[i] * BASE + (s[i] - 'a' + 1)) % MOD1;
             hash2[i + 1] = (hash2[i] * BASE + (s[i] - 'a' + 1)) % MOD2;
         }
+        // 8. AHO-CORASICK
+        struct AhoCorasick {
+            struct Node { int next[26], link = 0, out = 0; Node() { fill(next, next + 26, -1); } };
+            vector<Node> trie;
+            AhoCorasick() { trie.pb(Node()); }
+            void add(string s) {
+                int u = 0;
+                for (char c : s) {
+                    int x = c - 'a';
+                    if (trie[u].next[x] == -1) trie[u].next[x] = sz(trie), trie.pb(Node());
+                    u = trie[u].next[x];
+                }
+                trie[u].out++;
+            }
+            void build() {
+                queue<int> q;
+                for (int c = 0; c < 26; c++) {
+                    int v = trie[0].next[c];
+                    if (v == -1) trie[0].next[c] = 0;
+                    else q.push(v);
+                }
+                while (!q.empty()) {
+                    int u = q.front(); q.pop();
+                    trie[u].out += trie[trie[u].link].out;
+                    for (int c = 0; c < 26; c++) {
+                        int v = trie[u].next[c];
+                        if (v == -1) trie[u].next[c] = trie[trie[u].link].next[c];
+                        else trie[v].link = trie[trie[u].link].next[c], q.push(v);
+                    }
+                }
+            }
+            int count_matches(string text) {
+                int u = 0, ans = 0;
+                for (char c : text) u = trie[u].next[c - 'a'], ans += trie[u].out;
+                return ans;
+            }
+        };
+        // 9. SUFFIX AUTOMATON
+        struct SuffixAutomaton {
+            struct State { int next[26], link, len; State() : link(-1), len(0) { fill(next, next + 26, -1); } };
+            vector<State> st; int last = 0;
+            SuffixAutomaton(string s = "") { st.pb(State()); for (char c : s) extend(c); }
+            void extend(char ch) {
+                int c = ch - 'a', cur = sz(st); st.pb(State()); st[cur].len = st[last].len + 1;
+                int p = last;
+                while (p != -1 && st[p].next[c] == -1) st[p].next[c] = cur, p = st[p].link;
+                if (p == -1) st[cur].link = 0;
+                else {
+                    int q = st[p].next[c];
+                    if (st[p].len + 1 == st[q].len) st[cur].link = q;
+                    else {
+                        int clone = sz(st); st.pb(st[q]); st[clone].len = st[p].len + 1;
+                        while (p != -1 && st[p].next[c] == q) st[p].next[c] = clone, p = st[p].link;
+                        st[q].link = st[cur].link = clone;
+                    }
+                }
+                last = cur;
+            }
+            bool contains(string s) {
+                int u = 0;
+                for (char c : s) {
+                    u = st[u].next[c - 'a'];
+                    if (u == -1) return false;
+                }
+                return true;
+            }
+        };
     }
     // Lấy hash của chuỗi con s[l...r] (0-based)
     pll get_hash(int l, int r) {

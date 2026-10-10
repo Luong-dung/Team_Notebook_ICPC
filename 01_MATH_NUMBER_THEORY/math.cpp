@@ -9,6 +9,15 @@ struct Math {
     ll add(ll a, ll b) { a += b; if (a >= MOD) a -= MOD; return a; }
     ll sub(ll a, ll b) { a -= b; if (a < 0) a += MOD; return a; }
     ll mul(ll a, ll b) { return (a * 1LL * b) % MOD; }
+    // ---------- Binary Exponentiation ----------
+    ll power(ll a, ll b, ll mod = 1000000007) {
+        ll res = 1 % mod; a %= mod;
+        while (b > 0) {
+            if (b & 1) res = (__int128)res * a % mod;
+            a = (__int128)a * a % mod; b >>= 1;
+        }
+        return res;
+    }
     ll inv(ll a) { return power(a, MOD - 2); } // MOD phải là prime
     // ---------- Sieve ----------
     vector<int> primes;
@@ -66,9 +75,37 @@ struct Math {
         x = (x % m + m) % m;
         return x;
     }
+    // ---------- Lucas Theorem (MOD must be prime) ----------
+    ll lucas(ll n, ll k, ll p) {
+        if (k < 0 || k > n) return 0;
+        vector<ll> f(p), invf(p);
+        f[0] = 1;
+        for (ll i = 1; i < p; i++) f[i] = f[i - 1] * i % p;
+        invf[p - 1] = power(f[p - 1], p - 2, p);
+        for (ll i = p - 1; i; i--) invf[i - 1] = invf[i] * i % p;
+        ll ans = 1;
+        while (n || k) {
+            ll ni = n % p, ki = k % p;
+            if (ki > ni) return 0;
+            ans = ans * f[ni] % p * invf[ki] % p * invf[ni - ki] % p;
+            n /= p; k /= p;
+        }
+        return ans;
+    }
+    // ---------- Chinese Remainder Theorem ----------
+    // Returns x modulo lcm(m[i]); assumes pairwise coprime moduli.
+    ll CRT(vector<ll> a, vector<ll> m) {
+        ll M = 1, x = 0;
+        for (ll mod : m) M *= mod;
+        for (int i = 0; i < sz(a); i++) {
+            ll Mi = M / m[i], invMi = modinv_general(Mi, m[i]);
+            x = (x + (__int128)a[i] * Mi % M * invMi) % M;
+        }
+        return (x + M) % M;
+    }
     // ---------- Miller Rabin --------------
     bool test(long long a, long long n, long long k, long long m){
-        long long mod = binaryPower(a, m, n); // a^m % n
+        long long mod = power(a, m, n); // a^m % n
         if (mod == 1 || mod == n - 1) return true;
         for (int l = 1; l < k; ++l){
             mod = (mod * mod) % n;

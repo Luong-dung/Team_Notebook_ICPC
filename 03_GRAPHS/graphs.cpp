@@ -8,6 +8,91 @@ void init_graph(int num_nodes) {
     adj_weighted.assign(n + 1, vpii());
     visited.assign(n + 1, false);
 }
+// 13. TREE DP + REROOTING DP
+// Ví dụ: tổng khoảng cách từ mọi đỉnh tới tất cả đỉnh còn lại
+vector<ll> tree_distance_sum(vector<vi>& g) {
+    int n = sz(g) - 1; vector<ll> sub(n + 1, 1), ans(n + 1);
+    function<void(int, int)> dfs = [&](int u, int p) {
+        for (int v : g[u]) if (v != p) {
+            dfs(v, u); sub[u] += sub[v]; ans[1] += sub[v];
+        }
+    };
+    dfs(1, 0);
+    function<void(int, int)> reroot = [&](int u, int p) {
+        for (int v : g[u]) if (v != p) {
+            ans[v] = ans[u] + n - 2 * sub[v];
+            reroot(v, u);
+        }
+    };
+    reroot(1, 0);
+    return ans;
+}
+// 14. CENTROID DECOMPOSITION
+struct CentroidDecomposition {
+    int n;
+    vector<vi> g;
+    vi sub, dead, centroid_parent;
+    CentroidDecomposition(int n) : n(n), g(n + 1), sub(n + 1),
+                                   dead(n + 1), centroid_parent(n + 1, -1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    int get_size(int u, int p) {
+        sub[u] = 1;
+        for (int v : g[u]) if (v != p && !dead[v]) sub[u] += get_size(v, u);
+        return sub[u];
+    }
+    int get_centroid(int u, int p, int total) {
+        for (int v : g[u])
+            if (v != p && !dead[v] && sub[v] > total / 2)
+                return get_centroid(v, u, total);
+        return u;
+    }
+    void build(int entry, int parent = -1) {
+        int c = get_centroid(entry, -1, get_size(entry, -1));
+        dead[c] = 1; centroid_parent[c] = parent;
+        for (int v : g[c]) if (!dead[v]) build(v, c);
+    }
+};
+// 15. HOPCROFT-KARP (BIPARTITE MATCHING)
+struct HopcroftKarp {
+    int n, m;
+    vector<vi> g;
+    vi pair_u, pair_v;
+    vi dist;
+    HopcroftKarp(int n, int m) : n(n), m(m), g(n + 1), pair_u(n + 1),
+                                 pair_v(m + 1), dist(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); }
+    bool bfs() {
+        queue<int> q; bool found = false;
+        for (int u = 1; u <= n; u++) {
+            if (!pair_u[u]) dist[u] = 0, q.push(u);
+            else dist[u] = -1;
+        }
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : g[u]) {
+                if (!pair_v[v]) found = true;
+                else if (dist[pair_v[v]] == -1)
+                    dist[pair_v[v]] = dist[u] + 1, q.push(pair_v[v]);
+            }
+        }
+        return found;
+    }
+    bool dfs(int u) {
+        for (int v : g[u]) {
+            if (!pair_v[v] ||
+                (dist[pair_v[v]] == dist[u] + 1 && dfs(pair_v[v]))) {
+                pair_u[u] = v; pair_v[v] = u; return true;
+            }
+        }
+        dist[u] = -1; return false;
+    }
+    int max_matching() {
+        int ans = 0;
+        while (bfs()) for (int u = 1; u <= n; u++)
+            if (!pair_u[u] && dfs(u)) ans++;
+        return ans;
+    }
+};
 // 1. DSU (DISJOINT SET UNION) / UNION-FIND
 struct DSU {
     vi parent;vi sz; // Kích thước của mỗi tập
@@ -93,6 +178,19 @@ vll dijkstra(int start_node) {
     }
     return dist;
 }
+// 5. BELLMAN-FORD
+// Trả về khoảng cách; có chu trình âm nếu relax được ở lần thứ n
+vll bellman_ford(int start, vector<tuple<int, int, ll>>& edges) {
+    vll dist(n + 1, LINF); dist[start] = 0;
+    for (int i = 1; i <= n - 1; i++) {
+        bool changed = false;
+        for (auto [u, v, w] : edges)
+            if (dist[u] < LINF && dist[v] > dist[u] + w)
+                dist[v] = dist[u] + w, changed = true;
+        if (!changed) break;
+    }
+    return dist;
+}
 // 5. KRUSKAL (MINIMUM SPANNING TREE)
 struct Edge {
     int u, v, w;
@@ -117,6 +215,163 @@ ll kruskal(vector<Edge>& edge_list, DSU& dsu) {
         return -1; // Hoặc LINF, tùy vào bài toán
     return mst_cost;
 }
+// 6. 0-1 BFS
+// Cạnh chỉ có trọng số 0 hoặc 1
+vi zero_one_bfs(int start, vector<vector<pair<int, int>>>& g) {
+    int n = sz(g) - 1;
+    vi dist(n + 1, INF);
+    deque<int> dq;
+    dist[start] = 0; dq.push_front(start);
+    while (!dq.empty()) {
+        int u = dq.front(); dq.pop_front();
+        for (auto [v, w] : g[u]) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                if (w == 0) dq.push_front(v);
+                else dq.push_back(v);
+            }
+        }
+    }
+    return dist;
+}
+// 7. FLOYD-WARSHALL
+void floyd_warshall(vector<vector<ll>>& d) {
+    int n = sz(d);
+    for (int k = 0; k < n; k++)
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (d[i][k] < LINF && d[k][j] < LINF)
+                    d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
+}
+// 8. SCC (KOSARAJU)
+struct SCC {
+    int n, comp_cnt = 0;
+    vector<vi> g, rg;
+    vi used, comp, order;
+    SCC(int n) : n(n), g(n), rg(n), used(n), comp(n, -1) {}
+    void add_edge(int u, int v) { g[u].pb(v); rg[v].pb(u); }
+    void dfs1(int u) {
+        used[u] = 1;
+        for (int v : g[u]) if (!used[v]) dfs1(v);
+        order.pb(u);
+    }
+    void dfs2(int u) {
+        comp[u] = comp_cnt;
+        for (int v : rg[u]) if (comp[v] == -1) dfs2(v);
+    }
+    int build() {
+        for (int i = 0; i < n; i++) if (!used[i]) dfs1(i);
+        reverse(all(order));
+        for (int u : order) if (comp[u] == -1) dfs2(u), comp_cnt++;
+        return comp_cnt;
+    }
+};
+// 9. BRIDGES AND ARTICULATION POINTS
+struct Bridges {
+    int n, timer = 0;
+    vector<vi> g;
+    vi tin, low, is_cut;
+    vector<pair<int, int>> bridges;
+    Bridges(int n) : n(n), g(n + 1), tin(n + 1), low(n + 1), is_cut(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    void dfs(int u, int parent = -1) {
+        tin[u] = low[u] = ++timer;
+        int children = 0;
+        for (int v : g[u]) {
+            if (v == parent) continue;
+            if (tin[v]) low[u] = min(low[u], tin[v]);
+            else {
+                dfs(v, u); low[u] = min(low[u], low[v]);
+                if (low[v] > tin[u]) bridges.pb({u, v});
+                if (parent != -1 && low[v] >= tin[u]) is_cut[u] = 1;
+                children++;
+            }
+        }
+        if (parent == -1 && children > 1) is_cut[u] = 1;
+    }
+    void build() { for (int i = 1; i <= n; i++) if (!tin[i]) dfs(i); }
+};
+// 10. BIPARTITE MATCHING (KUHN)
+struct BipartiteMatching {
+    int n, m;
+    vector<vi> g;
+    vi match;
+    vi used;
+    BipartiteMatching(int n, int m) : n(n), m(m), g(n + 1), match(m + 1, 0), used(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); }
+    bool dfs(int u) {
+        if (used[u]) return false;
+        used[u] = 1;
+        for (int v : g[u]) {
+            if (!match[v] || dfs(match[v])) {
+                match[v] = u; return true;
+            }
+        }
+        return false;
+    }
+    int max_matching() {
+        int ans = 0;
+        for (int u = 1; u <= n; u++) {
+            fill(all(used), 0);
+            if (dfs(u)) ans++;
+        }
+        return ans;
+    }
+};
+// 11. HEAVY-LIGHT DECOMPOSITION
+struct HLD {
+    int n, timer = 0;
+    vector<vi> g;
+    vi parent, depth, heavy, head, pos, sz_sub;
+    HLD(int n) : n(n), g(n + 1), parent(n + 1), depth(n + 1),
+                 heavy(n + 1, -1), head(n + 1), pos(n + 1), sz_sub(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    int dfs(int u, int p) {
+        parent[u] = p; sz_sub[u] = 1; int best = 0;
+        for (int v : g[u]) if (v != p) {
+            depth[v] = depth[u] + 1;
+            sz_sub[u] += dfs(v, u);
+            if (sz_sub[v] > best) best = sz_sub[v], heavy[u] = v;
+        }
+        return sz_sub[u];
+    }
+    void decompose(int u, int h) {
+        head[u] = h; pos[u] = ++timer;
+        if (heavy[u] != -1) decompose(heavy[u], h);
+        for (int v : g[u])
+            if (v != parent[u] && v != heavy[u]) decompose(v, v);
+    }
+    void build(int root = 1) { dfs(root, 0); decompose(root, root); }
+    template<class F>
+    void query_path(int u, int v, F query_segment) {
+        while (head[u] != head[v]) {
+            if (depth[head[u]] < depth[head[v]]) swap(u, v);
+            query_segment(pos[head[u]], pos[u]);
+            u = parent[head[u]];
+        }
+        if (depth[u] > depth[v]) swap(u, v);
+        query_segment(pos[u], pos[v]);
+    }
+};
+// 12. 2-SAT
+struct TwoSAT {
+    int n;
+    SCC scc;
+    TwoSAT(int n) : n(n), scc(2 * n) {}
+    int id(int x, bool val) { return 2 * x + val; }
+    void add_clause(int x, bool xv, int y, bool yv) {
+        scc.add_edge(id(x, !xv), id(y, yv));
+        scc.add_edge(id(y, !yv), id(x, xv));
+    }
+    bool solve(vi& answer) {
+        scc.build(); answer.assign(n, 0);
+        for (int i = 0; i < n; i++) {
+            if (scc.comp[2 * i] == scc.comp[2 * i + 1]) return false;
+            answer[i] = scc.comp[2 * i] < scc.comp[2 * i + 1];
+        }
+        return true;
+    }
+};
 // 6. TOPOLOGICAL SORT (KAHN'S ALGORITHM)
 // Dùng cho đồ thị có hướng (DAG)
 // Dùng biến toàn cục: adj
@@ -221,7 +476,7 @@ vi kahn_topo_sort() {
         }
     };
 // 8. Euler tour
-int in[N], out[N], cnt = 0;
+int in[MAX_N], out[MAX_N], cnt = 0;
 void DFS(int u, int p){
     in[u] = ++cnt;
     for(auto x : adj[u]){

@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ICPC Team Notebook</title>
+<style>
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+* { box-sizing: border-box; }
+body {
+  color: #111;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 10pt;
+  line-height: 1.12;
+  margin: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.section {
+  column-count: 2;
+  column-gap: 7mm;
+}
+h1 {
+  background: #000;
+  color: #fff;
+  column-span: all;
+  font-size: 14pt;
+  margin: 0 0 3mm;
+  padding: 2mm;
+  border-left: 12mm solid #000;
+  font-family: Arial, sans-serif;
+}
+h2 {
+  break-after: avoid;
+  font-size: 10pt;
+  margin: 4mm 0 1.5mm;
+  background: #fff;
+  color: #000;
+  padding: 1.5mm 2mm;
+  border-left: 4mm solid #000;
+  font-family: Arial, sans-serif;
+}
+a {
+  color: #111;
+  text-decoration: none;
+}
+
+/* ── Algorithm badge (inline in code) ── */
+.algo-badge {
+  break-after: avoid;
+  margin: 2.5mm 0 0;
+  padding: 0;
+  line-height: 1;
+}
+.badge-num {
+  display: inline-block;
+  background: #000;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 11pt;
+  font-weight: 900;
+  min-width: 7mm;
+  text-align: center;
+  padding: 1mm 2mm;
+  border-radius: 1mm;
+}
+
+/* ── Appendix index ── */
+.appendix {
+  break-before: page;
+  column-count: 3;
+  column-gap: 5mm;
+  font-family: Arial, sans-serif;
+  font-size: 9pt;
+}
+.appendix h1 {
+  column-span: all;
+  border-left: none;
+  background: transparent;
+  color: #111;
+  border-bottom: 2px solid #111;
+  font-size: 14pt;
+  margin-bottom: 3mm;
+}
+.appendix h2 {
+  font-size: 10pt;
+  margin-top: 3mm;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-weight: bold;
+}
+.algo-list {
+  list-style: none;
+  margin: 1mm 0 2mm;
+  padding-left: 0;
+  line-height: 1.6;
+}
+.algo-list li {
+  padding: 0.3mm 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1.5mm;
+}
+.idx-num {
+  display: inline-block;
+  background: #000;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 8pt;
+  font-weight: 900;
+  min-width: 5.5mm;
+  text-align: center;
+  padding: 0.3mm 1mm;
+  border-radius: 0.8mm;
+  flex-shrink: 0;
+}
+
+pre {
+  margin: 0;
+  white-space: pre;
+  overflow-x: visible;
+}
+</style>
+</head>
+<body>
+<section class="section" id="00-base-template"><h1>Base template</h1>
+<h2 id="00-base-template-base">base.cpp</h2>
+<pre><code>#define ar array
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define rep(i, a, b) for (int i = (a); i &lt; (b); ++i)
+#define fi first
+#define se second
+#define PB push_back
+#define MP make_pair
+#define sz(x) ((int)(x).size())
+#define pb push_back
+#define ft first
+#define sc second
+
+using ll = long long;
+using pii = pair&lt;int, int&gt;;
+using pll = pair&lt;ll, ll&gt;;
+using vi = vector&lt;int&gt;;
+using vll = vector&lt;ll&gt;;
+
+using ld = long double;
+using vpii = vector&lt;pii&gt;;      // vector&lt;pair&lt;int, int&gt;&gt;
+using vpll = vector&lt;pll&gt;;      // vector&lt;pair&lt;long long, long long&gt;&gt;
+using vvi = vector&lt;vi&gt;;        // vector&lt;vector&lt;int&gt;&gt;
+
+const int MAX_N = 1e5 + 5;
+const long long MOD = 1e9 + 7;
+const long long INF = 1e9;
+const long long LINF = 4e18;
+const ll MOD1 = 1e9 + 7;
+const ll MOD2 = 1e9 + 9;
+const int BASE = 31; // Hoặc 53, 313, 331,... (số nguyên tố)
+const int MAXN = 1e6 + 5; // Kích thước tối đa, thay đổi nếu cần
+mt19937 rng(chrono::high_resolution_clock::now().time_since_epoch().count());
+ll rand(ll left,ll right){
+    uniform_int_distribution&lt;ll&gt; rd(left,right);
+    return rd(rng);
+}</code></pre>
+</section>
+<section class="section" id="01-math-number-theory"><h1>Math &amp; Number Theory</h1>
+<h2 id="01-math-number-theory-math">math.cpp</h2>
+<pre><code>struct Math {
+    using ll = long long;
+    const ll MOD = 1e9 + 7; // chỉnh tùy bài</code></pre>
+<div class="algo-badge" id="algo-1"><span class="badge-num">1</span></div>
+<pre><code>    // ---------- Catalan ---------
+    /*  1/(n + 1) * (2n)C(n)  */</code></pre>
+<div class="algo-badge" id="algo-2"><span class="badge-num">2</span></div>
+<pre><code>    // ---------- Stars and bars --------
+    /* x1​ + x2 ​+ ⋯ + xd ​= s // 0 ≤ xi​ ≤ b // ans =  ∑(i : 0 -&gt; d)​ (−1)^i * (d C
+        i​)(d−1 C s+d−1−(b+1)i​) */</code></pre>
+<div class="algo-badge" id="algo-3"><span class="badge-num">3</span></div>
+<pre><code>    // ---------- Basic ----------
+    ll add(ll a, ll b) { a += b; if (a &gt;= MOD) a -= MOD; return a; }
+    ll sub(ll a, ll b) { a -= b; if (a &lt; 0) a += MOD; return a; }
+    ll mul(ll a, ll b) { return (a * 1LL * b) % MOD; }</code></pre>
+<div class="algo-badge" id="algo-4"><span class="badge-num">4</span></div>
+<pre><code>    // ---------- Binary Exponentiation ----------
+    ll power(ll a, ll b, ll mod = 1000000007) {
+        ll res = 1 % mod; a %= mod;
+        while (b &gt; 0) {
+            if (b &amp; 1) res = (__int128)res * a % mod;
+            a = (__int128)a * a % mod; b &gt;&gt;= 1;
+        }
+        return res;
+    }
+    ll inv(ll a) { return power(a, MOD - 2); } // MOD phải là prime</code></pre>
+<div class="algo-badge" id="algo-5"><span class="badge-num">5</span></div>
+<pre><code>    // ---------- Sieve ----------
+    vector&lt;int&gt; primes;
+    vector&lt;bool&gt; is_prime;
+    void sieve(int n) {
+        is_prime.assign(n + 1, true);
+        is_prime[0] = is_prime[1] = false;
+        for (int i = 2; i * i &lt;= n; i++)
+            if (is_prime[i])
+                for (int j = i * i; j &lt;= n; j += i)
+                    is_prime[j] = false;
+        for (int i = 2; i &lt;= n; i++)
+            if (is_prime[i]) primes.push_back(i);
+    }</code></pre>
+<div class="algo-badge" id="algo-6"><span class="badge-num">6</span></div>
+<pre><code>    // ---------- Modular Combinatorics ----------
+    vector&lt;ll&gt; fact, invfact;
+    void init_combi(int n) {
+        fact.resize(n + 1);
+        invfact.resize(n + 1);
+        fact[0] = 1;
+        for (int i = 1; i &lt;= n; i++) fact[i] = mul(fact[i - 1], i);
+        invfact[n] = inv(fact[n]);
+        for (int i = n - 1; i &gt;= 0; i--) invfact[i] = mul(invfact[i + 1], i + 1);
+    }
+    ll C(int n, int k) {
+        if (k &lt; 0 || k &gt; n) return 0;
+        return mul(fact[n], mul(invfact[k], invfact[n - k]));
+    }</code></pre>
+<div class="algo-badge" id="algo-7"><span class="badge-num">7</span></div>
+<pre><code>    // ---------- Euler Phi ----------
+    ll phi(ll n) {
+        ll res = n;
+        for (ll p = 2; p * p &lt;= n; p++) {
+            if (n % p == 0) {
+                while (n % p == 0) n /= p;
+                res -= res / p;
+            }
+        }
+        if (n &gt; 1) res -= res / n;
+        return res;
+    }</code></pre>
+<div class="algo-badge" id="algo-8"><span class="badge-num">8</span></div>
+<pre><code>    // ---------- Extended GCD (for non-prime MOD) ----------
+    ll extgcd(ll a, ll b, ll &amp;x, ll &amp;y) {
+        if (!b) { x = 1; y = 0; return a; }
+        ll x1, y1;
+        ll g = extgcd(b, a % b, x1, y1);
+        x = y1;
+        y = x1 - y1 * (a / b);
+        return g;
+    }
+
+    ll modinv_general(ll a, ll m) {
+        ll x, y;
+        ll g = extgcd(a, m, x, y);
+        if (g != 1) return -1; // không tồn tại
+        x = (x % m + m) % m;
+        return x;
+    }</code></pre>
+<div class="algo-badge" id="algo-9"><span class="badge-num">9</span></div>
+<pre><code>    // ---------- Lucas Theorem (MOD must be prime) ----------
+    ll lucas(ll n, ll k, ll p) {
+        if (k &lt; 0 || k &gt; n) return 0;
+        vector&lt;ll&gt; f(p), invf(p);
+        f[0] = 1;
+        for (ll i = 1; i &lt; p; i++) f[i] = f[i - 1] * i % p;
+        invf[p - 1] = power(f[p - 1], p - 2, p);
+        for (ll i = p - 1; i; i--) invf[i - 1] = invf[i] * i % p;
+        ll ans = 1;
+        while (n || k) {
+            ll ni = n % p, ki = k % p;
+            if (ki &gt; ni) return 0;
+            ans = ans * f[ni] % p * invf[ki] % p * invf[ni - ki] % p;
+            n /= p; k /= p;
+        }
+        return ans;
+    }</code></pre>
+<div class="algo-badge" id="algo-10"><span class="badge-num">10</span></div>
+<pre><code>    // ---------- Chinese Remainder Theorem ----------
+    // Returns x modulo lcm(m[i]); assumes pairwise coprime moduli.
+    ll CRT(vector&lt;ll&gt; a, vector&lt;ll&gt; m) {
+        ll M = 1, x = 0;
+        for (ll mod : m) M *= mod;
+        for (int i = 0; i &lt; sz(a); i++) {
+            ll Mi = M / m[i], invMi = modinv_general(Mi, m[i]);
+            x = (x + (__int128)a[i] * Mi % M * invMi) % M;
+        }
+        return (x + M) % M;
+    }</code></pre>
+<div class="algo-badge" id="algo-11"><span class="badge-num">11</span></div>
+<pre><code>    // ---------- Miller Rabin --------------
+    bool test(long long a, long long n, long long k, long long m){
+        long long mod = power(a, m, n); // a^m % n
+        if (mod == 1 || mod == n - 1) return true;
+        for (int l = 1; l &lt; k; ++l){
+            mod = (mod * mod) % n;
+            if (mod == n - 1) return true;
+        }
+        return false;
+    }
+    bool MillerRabin(long long n){
+        static vector&lt;int&gt; checkSet = {2,3,5,7,11,13,17,19,23,29,31,37};
+        for (auto a : checkSet)
+            if (n == a) return true;
+        if (n &lt; 41) return false;
+
+        long long k = 0, m = n - 1;
+        while (m % 2 == 0){
+            m /= 2;
+            k++;
+        }
+        
+        for (auto a : checkSet)
+            if (!test(a, n, k, m)) return false;
+        return true;
+    }
+};</code></pre>
+</section>
+<section class="section" id="02-data-structures"><h1>Data Structures</h1>
+<h2 id="02-data-structures-data">data.cpp</h2>
+<pre><code>struct DataStructures {
+    using ll = long long;</code></pre>
+<div class="algo-badge" id="algo-12"><span class="badge-num">12</span></div>
+<pre><code>    // ==================== Fenwick Tree (BIT) ====================
+    struct Fenwick {
+        int n;
+        vector&lt;ll&gt; bit;
+        Fenwick(int n = 0) { init(n); }
+        void init(int n_) { n = n_; bit.assign(n + 1, 0); }
+        void add(int i, ll val) {
+            for (; i &lt;= n; i += i &amp; -i) bit[i] += val;
+        }
+        ll sum(int i) {
+            ll res = 0;
+            for (; i &gt; 0; i -= i &amp; -i) res += bit[i];
+            return res;
+        }
+        ll range_sum(int l, int r) { return sum(r) - sum(l - 1); }
+    };</code></pre>
+<div class="algo-badge" id="algo-13"><span class="badge-num">13</span></div>
+<pre><code>    // ==================== Segment Tree ====================
+    struct SegmentTree {
+        int n;
+        vector&lt;ll&gt; st;
+        SegmentTree(int n = 0) { init(n); }
+        void init(int n_) { n = n_; st.assign(4 * n, 0); }
+        void build(vector&lt;ll&gt;&amp; a, int id, int l, int r) {
+            if (l == r) { st[id] = a[l]; return; }
+            int mid = (l + r) &gt;&gt; 1;
+            build(a, id &lt;&lt; 1, l, mid);
+            build(a, id &lt;&lt; 1 | 1, mid + 1, r);
+            st[id] = st[id &lt;&lt; 1] + st[id &lt;&lt; 1 | 1];
+        }
+        void build(vector&lt;ll&gt;&amp; a) { build(a, 1, 1, n); }
+        void update(int id, int l, int r, int pos, ll val) {
+            if (l == r) { st[id] = val; return; }
+            int mid = (l + r) &gt;&gt; 1;
+            if (pos &lt;= mid) update(id &lt;&lt; 1, l, mid, pos, val);
+            else update(id &lt;&lt; 1 | 1, mid + 1, r, pos, val);
+            st[id] = st[id &lt;&lt; 1] + st[id &lt;&lt; 1 | 1];
+        }
+        void update(int pos, ll val) { update(1, 1, n, pos, val); }
+        ll query(int id, int l, int r, int u, int v) {
+            if (v &lt; l || r &lt; u) return 0;
+            if (u &lt;= l &amp;&amp; r &lt;= v) return st[id];
+            int mid = (l + r) &gt;&gt; 1;
+            return query(id &lt;&lt; 1, l, mid, u, v)
+                 + query(id &lt;&lt; 1 | 1, mid + 1, r, u, v);
+        }
+        ll query(int l, int r) { return query(1, 1, n, l, r); }
+    };</code></pre>
+<div class="algo-badge" id="algo-14"><span class="badge-num">14</span></div>
+<pre><code>    // ==================== Segment Tree with Lazy Propagation ====================
+    struct SegmentTreeLazy {
+        int n;
+        vector&lt;ll&gt; st, lazy;
+        SegmentTreeLazy(int n = 0) { init(n); }
+        void init(int n_) { n = n_; st.assign(4 * n, 0); lazy.assign(4 * n, 0); }
+        void push(int id, int l, int r) {
+            if (lazy[id] == 0) return;
+            st[id] += 1LL * (r - l + 1) * lazy[id];
+            if (l != r) {
+                lazy[id &lt;&lt; 1] += lazy[id];
+                lazy[id &lt;&lt; 1 | 1] += lazy[id];
+            }
+            lazy[id] = 0;
+        }
+        void update(int id, int l, int r, int u, int v, ll val) {
+            push(id, l, r);
+            if (v &lt; l || r &lt; u) return;
+            if (u &lt;= l &amp;&amp; r &lt;= v) {
+                lazy[id] += val;
+                push(id, l, r);
+                return;
+            }
+            int mid = (l + r) &gt;&gt; 1;
+            update(id &lt;&lt; 1, l, mid, u, v, val);
+            update(id &lt;&lt; 1 | 1, mid + 1, r, u, v, val);
+            st[id] = st[id &lt;&lt; 1] + st[id &lt;&lt; 1 | 1];
+        }
+        ll query(int id, int l, int r, int u, int v) {
+            push(id, l, r);
+            if (v &lt; l || r &lt; u) return 0;
+            if (u &lt;= l &amp;&amp; r &lt;= v) return st[id];
+            int mid = (l + r) &gt;&gt; 1;
+            return query(id &lt;&lt; 1, l, mid, u, v)
+                 + query(id &lt;&lt; 1 | 1, mid + 1, r, u, v);
+        }
+    };</code></pre>
+<div class="algo-badge" id="algo-15"><span class="badge-num">15</span></div>
+<pre><code>    // ==================== Sparse Table (for RMQ / GCD / etc.) ====================
+    struct SparseTable {
+        int n, K;
+        vector&lt;vector&lt;ll&gt;&gt; st;
+        function&lt;ll(ll,ll)&gt; f;
+        SparseTable() {}
+        SparseTable(vector&lt;ll&gt;&amp; a, function&lt;ll(ll,ll)&gt; func) {
+            build(a, func);
+        }
+        void build(vector&lt;ll&gt;&amp; a, function&lt;ll(ll,ll)&gt; func) {
+            f = func;
+            n = (int)a.size();
+            K = __lg(n) + 1;
+            st.assign(K, vector&lt;ll&gt;(n));
+            st[0] = a;
+            for (int k = 1; k &lt; K; k++) {
+                for (int i = 0; i + (1 &lt;&lt; k) &lt;= n; i++) {
+                    st[k][i] = f(st[k-1][i], st[k-1][i + (1 &lt;&lt; (k-1))]);
+                }
+            }
+        }
+        ll query(int l, int r) {
+            int k = __lg(r - l + 1);
+            return f(st[k][l], st[k][r - (1 &lt;&lt; k) + 1]);
+        }
+    };</code></pre>
+<div class="algo-badge" id="algo-16"><span class="badge-num">16</span></div>
+<pre><code>    // ==================== DSU ROLLBACK ====================
+    struct DSURollback {
+        vi parent, size;
+        vector&lt;pair&lt;int, int&gt;&gt; history;
+        int components;
+        DSURollback(int n) : parent(n + 1), size(n + 1, 1), components(n) {
+            iota(all(parent), 0);
+        }
+        int find(int u) { while (u != parent[u]) u = parent[u]; return u; }
+        int snapshot() { return sz(history); }
+        bool unite(int u, int v) {
+            u = find(u); v = find(v);
+            if (u == v) { history.pb({-1, -1}); return false; }
+            if (size[u] &lt; size[v]) swap(u, v);
+            history.pb({v, size[u]});
+            parent[v] = u; size[u] += size[v]; components--;
+            return true;
+        }
+        void rollback(int snap) {
+            while (sz(history) &gt; snap) {
+                auto [v, old_sz] = history.back(); history.pop_back();
+                if (v == -1) continue;
+                int u = parent[v]; parent[v] = v; size[u] = old_sz; components++;
+            }
+        }
+    };</code></pre>
+<div class="algo-badge" id="algo-17"><span class="badge-num">17</span></div>
+<pre><code>    // ==================== PERSISTENT SEGMENT TREE ====================
+    struct PersistentSegTree {
+        struct Node { int left, right; ll sum; };
+        vector&lt;Node&gt; tree;
+        PersistentSegTree() { tree.pb({0, 0, 0}); }
+        int update(int old, int l, int r, int pos, ll val) {
+            int cur = sz(tree); tree.pb(tree[old]);
+            tree[cur].sum += val;
+            if (l != r) {
+                int mid = (l + r) &gt;&gt; 1;
+                if (pos &lt;= mid) tree[cur].left = update(tree[old].left, l, mid, pos,
+                    val);
+                else tree[cur].right = update(tree[old].right, mid + 1, r, pos, val);
+            }
+            return cur;
+        }
+        ll query(int id, int l, int r, int ql, int qr) {
+            if (!id || qr &lt; l || r &lt; ql) return 0;
+            if (ql &lt;= l &amp;&amp; r &lt;= qr) return tree[id].sum;
+            int mid = (l + r) &gt;&gt; 1;
+            return query(tree[id].left, l, mid, ql, qr)
+                 + query(tree[id].right, mid + 1, r, ql, qr);
+        }
+    };</code></pre>
+<div class="algo-badge" id="algo-18"><span class="badge-num">18</span></div>
+<pre><code>    // ================= LICHAO TREE (Convex-Hull trick) ==============================
+    struct Line {
+        ll a, b;
+        Line(ll _a = 0, ll _b = 1e18) : a(_a), b(_b) {}
+    };
+    struct LichaoTree {
+        const int MAXX;
+        vector&lt;Line&gt; tree;
+
+        LichaoTree(int _MAXX) : MAXX(_MAXX) { tree.assign(4 * MAXX + 5, Line()); }
+
+        ll f(const Line&amp; line, int x) { return line.a * x + line.b; }
+
+        void update(int id, int l, int r, Line line) {
+            int mid = (l + r) / 2;
+            bool left = f(tree[id], l) &lt; f(line, l);
+            bool m = f(tree[id], mid) &lt; f(line, mid);
+
+            if (!m) swap(tree[id], line);
+
+            if (l == r - 1) return;
+
+            if (left != m) update(id * 2, l, mid, line);
+            else update(id * 2 + 1, mid, r, line);
+        }
+
+        ll get(int id, int l, int r, int x) {
+            int mid = (l + r) / 2;
+            ll ans = f(tree[id], x);
+
+            if (l == r - 1) return ans;
+
+            if (x &lt; mid) return min(ans, get(id * 2, l, mid, x));
+            else return min(ans, get(id * 2 + 1, mid, r, x));
+        }
+
+        void addLine(Line line) { update(1, 1, MAXX, line); }
+        int query(int x) { return get(1, 1, MAXX, x); }
+    };
+};</code></pre>
+</section>
+<section class="section" id="03-graphs"><h1>Graphs</h1>
+<h2 id="03-graphs-graphs">graphs.cpp</h2>
+<pre><code>int n, m;                 // Số đỉnh, số cạnh
+vvi adj;                  // Danh sách kề (đồ thị không trọng số)
+vector&lt;vpii&gt; adj_weighted; // Danh sách kề (đồ thị có trọng số)
+vector&lt;bool&gt; visited;     // Mảng đánh dấu đã thăm
+// Hàm reset/khởi tạo
+void init_graph(int num_nodes) {
+    n = num_nodes;adj.assign(n + 1, vi());
+    adj_weighted.assign(n + 1, vpii());
+    visited.assign(n + 1, false);
+}</code></pre>
+<div class="algo-badge" id="algo-19"><span class="badge-num">19</span></div>
+<pre><code>// 13. TREE DP + REROOTING DP
+// Ví dụ: tổng khoảng cách từ mọi đỉnh tới tất cả đỉnh còn lại
+vector&lt;ll&gt; tree_distance_sum(vector&lt;vi&gt;&amp; g) {
+    int n = sz(g) - 1; vector&lt;ll&gt; sub(n + 1, 1), ans(n + 1);
+    function&lt;void(int, int)&gt; dfs = [&amp;](int u, int p) {
+        for (int v : g[u]) if (v != p) {
+            dfs(v, u); sub[u] += sub[v]; ans[1] += sub[v];
+        }
+    };
+    dfs(1, 0);
+    function&lt;void(int, int)&gt; reroot = [&amp;](int u, int p) {
+        for (int v : g[u]) if (v != p) {
+            ans[v] = ans[u] + n - 2 * sub[v];
+            reroot(v, u);
+        }
+    };
+    reroot(1, 0);
+    return ans;
+}</code></pre>
+<div class="algo-badge" id="algo-20"><span class="badge-num">20</span></div>
+<pre><code>// 14. CENTROID DECOMPOSITION
+struct CentroidDecomposition {
+    int n;
+    vector&lt;vi&gt; g;
+    vi sub, dead, centroid_parent;
+    CentroidDecomposition(int n) : n(n), g(n + 1), sub(n + 1),
+                                   dead(n + 1), centroid_parent(n + 1, -1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    int get_size(int u, int p) {
+        sub[u] = 1;
+        for (int v : g[u]) if (v != p &amp;&amp; !dead[v]) sub[u] += get_size(v, u);
+        return sub[u];
+    }
+    int get_centroid(int u, int p, int total) {
+        for (int v : g[u])
+            if (v != p &amp;&amp; !dead[v] &amp;&amp; sub[v] &gt; total / 2)
+                return get_centroid(v, u, total);
+        return u;
+    }
+    void build(int entry, int parent = -1) {
+        int c = get_centroid(entry, -1, get_size(entry, -1));
+        dead[c] = 1; centroid_parent[c] = parent;
+        for (int v : g[c]) if (!dead[v]) build(v, c);
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-21"><span class="badge-num">21</span></div>
+<pre><code>// 15. HOPCROFT-KARP (BIPARTITE MATCHING)
+struct HopcroftKarp {
+    int n, m;
+    vector&lt;vi&gt; g;
+    vi pair_u, pair_v;
+    vi dist;
+    HopcroftKarp(int n, int m) : n(n), m(m), g(n + 1), pair_u(n + 1),
+                                 pair_v(m + 1), dist(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); }
+    bool bfs() {
+        queue&lt;int&gt; q; bool found = false;
+        for (int u = 1; u &lt;= n; u++) {
+            if (!pair_u[u]) dist[u] = 0, q.push(u);
+            else dist[u] = -1;
+        }
+        while (!q.empty()) {
+            int u = q.front(); q.pop();
+            for (int v : g[u]) {
+                if (!pair_v[v]) found = true;
+                else if (dist[pair_v[v]] == -1)
+                    dist[pair_v[v]] = dist[u] + 1, q.push(pair_v[v]);
+            }
+        }
+        return found;
+    }
+    bool dfs(int u) {
+        for (int v : g[u]) {
+            if (!pair_v[v] ||
+                (dist[pair_v[v]] == dist[u] + 1 &amp;&amp; dfs(pair_v[v]))) {
+                pair_u[u] = v; pair_v[v] = u; return true;
+            }
+        }
+        dist[u] = -1; return false;
+    }
+    int max_matching() {
+        int ans = 0;
+        while (bfs()) for (int u = 1; u &lt;= n; u++)
+            if (!pair_u[u] &amp;&amp; dfs(u)) ans++;
+        return ans;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-22"><span class="badge-num">22</span></div>
+<pre><code>// 1. DSU (DISJOINT SET UNION) / UNION-FIND
+struct DSU {
+    vi parent;vi sz; // Kích thước của mỗi tập
+    DSU(int n) {
+        parent.resize(n + 1);iota(all(parent), 0); // Gán parent[i] = i
+        sz.assign(n + 1, 1);
+    }
+    // Tìm gốc của tập chứa u (có nén đường)
+    int find(int u) {
+        if (parent[u] == u)
+            return u;
+        return parent[u] = find(parent[u]);
+    }
+    // Hợp nhất hai tập chứa u và v (hợp nhất theo kích thước)
+    bool unite(int u, int v) {
+        int root_u = find(u);int root_v = find(v);
+        if (root_u == root_v)
+            return false; // Đã cùng một tập
+        if (sz[root_u] &lt; sz[root_v])
+            swap(root_u, root_v);
+        parent[root_v] = root_u;
+        sz[root_u] += sz[root_v];
+        return true;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-23"><span class="badge-num">23</span></div>
+<pre><code>// 2. DFS (DEPTH FIRST SEARCH)
+// Dùng biến toàn cục: adj, visited
+void dfs(int u) {
+    visited[u] = true;
+    // cout &lt;&lt; u &lt;&lt; &quot; &quot;; // Xử lý đỉnh u
+    for (int v : adj[u]) {
+        if (!visited[v]) {
+            dfs(v);
+        }
+    }
+}</code></pre>
+<div class="algo-badge" id="algo-24"><span class="badge-num">24</span></div>
+<pre><code>// 3. BFS (BREADTH FIRST SEARCH)
+// Dùng biến toàn cục: adj
+// Trả về vector khoảng cách từ start_node
+vi bfs(int start_node) {
+    vi dist(n + 1, -1); // Khởi tạo khoảng cách là -1 (chưa thăm)
+    queue&lt;int&gt; q;
+    q.push(start_node);dist[start_node] = 0;
+    visited[start_node] = true; // Có thể dùng mảng visited toàn cục
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        // cout &lt;&lt; u &lt;&lt; &quot; &quot;; // Xử lý đỉnh u
+        for (int v : adj[u]) {
+            if (dist[v] == -1) { // !visited[v]
+                dist[v] = dist[u] + 1;visited[v] = true;q.push(v);
+            }
+        }
+    }
+    return dist;
+}</code></pre>
+<div class="algo-badge" id="algo-25"><span class="badge-num">25</span></div>
+<pre><code>// 4. DIJKSTRA (ĐƯỜNG ĐI NGẮN NHẤT)
+// Dùng adj_weighted
+// Trả về vector khoảng cách từ start_node
+vll dijkstra(int start_node) {
+    vll dist(n + 1, LINF);
+    dist[start_node] = 0;
+    // {khoảng cách, đỉnh}
+    priority_queue&lt;pll, vpll, greater&lt;pll&gt;&gt; pq;
+    pq.push({0, start_node});
+
+    while (!pq.empty()) {
+        ll d = pq.top().ft;
+        int u = pq.top().sc;
+        pq.pop();
+        // Tối ưu: nếu khoảng cách đã cũ thì bỏ qua
+        if (d &gt; dist[u])
+            continue;
+        for (auto&amp; edge : adj_weighted[u]) {
+            int v = edge.ft;
+            int w = edge.sc;
+            if (dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}</code></pre>
+<div class="algo-badge" id="algo-26"><span class="badge-num">26</span></div>
+<pre><code>// 5. BELLMAN-FORD
+// Trả về khoảng cách; có chu trình âm nếu relax được ở lần thứ n
+vll bellman_ford(int start, vector&lt;tuple&lt;int, int, ll&gt;&gt;&amp; edges) {
+    vll dist(n + 1, LINF); dist[start] = 0;
+    for (int i = 1; i &lt;= n - 1; i++) {
+        bool changed = false;
+        for (auto [u, v, w] : edges)
+            if (dist[u] &lt; LINF &amp;&amp; dist[v] &gt; dist[u] + w)
+                dist[v] = dist[u] + w, changed = true;
+        if (!changed) break;
+    }
+    return dist;
+}</code></pre>
+<div class="algo-badge" id="algo-27"><span class="badge-num">27</span></div>
+<pre><code>// 5. KRUSKAL (MINIMUM SPANNING TREE)
+struct Edge {
+    int u, v, w;
+    // Sắp xếp theo trọng số tăng dần
+    bool operator&lt;(const Edge&amp; other) const {
+        return w &lt; other.w;
+    }
+};
+// Cần danh sách cạnh và DSU
+ll kruskal(vector&lt;Edge&gt;&amp; edge_list, DSU&amp; dsu) {
+    sort(all(edge_list));
+    ll mst_cost = 0;int edges_count = 0;
+
+    for (const auto&amp; edge : edge_list) {
+        if (dsu.unite(edge.u, edge.v)) {
+            mst_cost += edge.w;
+            edges_count++;
+        }
+    }
+    // Kiểm tra xem có đủ n-1 cạnh không (đồ thị liên thông)
+    if (edges_count != n - 1)
+        return -1; // Hoặc LINF, tùy vào bài toán
+    return mst_cost;
+}</code></pre>
+<div class="algo-badge" id="algo-28"><span class="badge-num">28</span></div>
+<pre><code>// 6. 0-1 BFS
+// Cạnh chỉ có trọng số 0 hoặc 1
+vi zero_one_bfs(int start, vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp; g) {
+    int n = sz(g) - 1;
+    vi dist(n + 1, INF);
+    deque&lt;int&gt; dq;
+    dist[start] = 0; dq.push_front(start);
+    while (!dq.empty()) {
+        int u = dq.front(); dq.pop_front();
+        for (auto [v, w] : g[u]) {
+            if (dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w;
+                if (w == 0) dq.push_front(v);
+                else dq.push_back(v);
+            }
+        }
+    }
+    return dist;
+}</code></pre>
+<div class="algo-badge" id="algo-29"><span class="badge-num">29</span></div>
+<pre><code>// 7. FLOYD-WARSHALL
+void floyd_warshall(vector&lt;vector&lt;ll&gt;&gt;&amp; d) {
+    int n = sz(d);
+    for (int k = 0; k &lt; n; k++)
+        for (int i = 0; i &lt; n; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (d[i][k] &lt; LINF &amp;&amp; d[k][j] &lt; LINF)
+                    d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
+}</code></pre>
+<div class="algo-badge" id="algo-30"><span class="badge-num">30</span></div>
+<pre><code>// 8. SCC (KOSARAJU)
+struct SCC {
+    int n, comp_cnt = 0;
+    vector&lt;vi&gt; g, rg;
+    vi used, comp, order;
+    SCC(int n) : n(n), g(n), rg(n), used(n), comp(n, -1) {}
+    void add_edge(int u, int v) { g[u].pb(v); rg[v].pb(u); }
+    void dfs1(int u) {
+        used[u] = 1;
+        for (int v : g[u]) if (!used[v]) dfs1(v);
+        order.pb(u);
+    }
+    void dfs2(int u) {
+        comp[u] = comp_cnt;
+        for (int v : rg[u]) if (comp[v] == -1) dfs2(v);
+    }
+    int build() {
+        for (int i = 0; i &lt; n; i++) if (!used[i]) dfs1(i);
+        reverse(all(order));
+        for (int u : order) if (comp[u] == -1) dfs2(u), comp_cnt++;
+        return comp_cnt;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-31"><span class="badge-num">31</span></div>
+<pre><code>// 9. BRIDGES AND ARTICULATION POINTS
+struct Bridges {
+    int n, timer = 0;
+    vector&lt;vi&gt; g;
+    vi tin, low, is_cut;
+    vector&lt;pair&lt;int, int&gt;&gt; bridges;
+    Bridges(int n) : n(n), g(n + 1), tin(n + 1), low(n + 1), is_cut(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    void dfs(int u, int parent = -1) {
+        tin[u] = low[u] = ++timer;
+        int children = 0;
+        for (int v : g[u]) {
+            if (v == parent) continue;
+            if (tin[v]) low[u] = min(low[u], tin[v]);
+            else {
+                dfs(v, u); low[u] = min(low[u], low[v]);
+                if (low[v] &gt; tin[u]) bridges.pb({u, v});
+                if (parent != -1 &amp;&amp; low[v] &gt;= tin[u]) is_cut[u] = 1;
+                children++;
+            }
+        }
+        if (parent == -1 &amp;&amp; children &gt; 1) is_cut[u] = 1;
+    }
+    void build() { for (int i = 1; i &lt;= n; i++) if (!tin[i]) dfs(i); }
+};</code></pre>
+<div class="algo-badge" id="algo-32"><span class="badge-num">32</span></div>
+<pre><code>// 10. BIPARTITE MATCHING (KUHN)
+struct BipartiteMatching {
+    int n, m;
+    vector&lt;vi&gt; g;
+    vi match;
+    vi used;
+    BipartiteMatching(int n, int m) : n(n), m(m), g(n + 1), match(m + 1, 0), used(n + 1)
+        {}
+    void add_edge(int u, int v) { g[u].pb(v); }
+    bool dfs(int u) {
+        if (used[u]) return false;
+        used[u] = 1;
+        for (int v : g[u]) {
+            if (!match[v] || dfs(match[v])) {
+                match[v] = u; return true;
+            }
+        }
+        return false;
+    }
+    int max_matching() {
+        int ans = 0;
+        for (int u = 1; u &lt;= n; u++) {
+            fill(all(used), 0);
+            if (dfs(u)) ans++;
+        }
+        return ans;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-33"><span class="badge-num">33</span></div>
+<pre><code>// 11. HEAVY-LIGHT DECOMPOSITION
+struct HLD {
+    int n, timer = 0;
+    vector&lt;vi&gt; g;
+    vi parent, depth, heavy, head, pos, sz_sub;
+    HLD(int n) : n(n), g(n + 1), parent(n + 1), depth(n + 1),
+                 heavy(n + 1, -1), head(n + 1), pos(n + 1), sz_sub(n + 1) {}
+    void add_edge(int u, int v) { g[u].pb(v); g[v].pb(u); }
+    int dfs(int u, int p) {
+        parent[u] = p; sz_sub[u] = 1; int best = 0;
+        for (int v : g[u]) if (v != p) {
+            depth[v] = depth[u] + 1;
+            sz_sub[u] += dfs(v, u);
+            if (sz_sub[v] &gt; best) best = sz_sub[v], heavy[u] = v;
+        }
+        return sz_sub[u];
+    }
+    void decompose(int u, int h) {
+        head[u] = h; pos[u] = ++timer;
+        if (heavy[u] != -1) decompose(heavy[u], h);
+        for (int v : g[u])
+            if (v != parent[u] &amp;&amp; v != heavy[u]) decompose(v, v);
+    }
+    void build(int root = 1) { dfs(root, 0); decompose(root, root); }
+    template&lt;class F&gt;
+    void query_path(int u, int v, F query_segment) {
+        while (head[u] != head[v]) {
+            if (depth[head[u]] &lt; depth[head[v]]) swap(u, v);
+            query_segment(pos[head[u]], pos[u]);
+            u = parent[head[u]];
+        }
+        if (depth[u] &gt; depth[v]) swap(u, v);
+        query_segment(pos[u], pos[v]);
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-34"><span class="badge-num">34</span></div>
+<pre><code>// 12. 2-SAT
+struct TwoSAT {
+    int n;
+    SCC scc;
+    TwoSAT(int n) : n(n), scc(2 * n) {}
+    int id(int x, bool val) { return 2 * x + val; }
+    void add_clause(int x, bool xv, int y, bool yv) {
+        scc.add_edge(id(x, !xv), id(y, yv));
+        scc.add_edge(id(y, !yv), id(x, xv));
+    }
+    bool solve(vi&amp; answer) {
+        scc.build(); answer.assign(n, 0);
+        for (int i = 0; i &lt; n; i++) {
+            if (scc.comp[2 * i] == scc.comp[2 * i + 1]) return false;
+            answer[i] = scc.comp[2 * i] &lt; scc.comp[2 * i + 1];
+        }
+        return true;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-35"><span class="badge-num">35</span></div>
+<pre><code>// 6. TOPOLOGICAL SORT (KAHN&#x27;S ALGORITHM)
+// Dùng cho đồ thị có hướng (DAG)
+// Dùng biến toàn cục: adj
+vi kahn_topo_sort() {
+    vi in_degree(n + 1, 0);
+    for (int u = 1; u &lt;= n; ++u) {
+        for (int v : adj[u]) {
+            in_degree[v]++;
+        }
+    }
+
+    queue&lt;int&gt; q;
+    for (int i = 1; i &lt;= n; ++i) {
+        if (in_degree[i] == 0) {
+            q.push(i);
+        }
+    }
+
+    vi topo_order;
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        topo_order.pb(u);
+
+        for (int v : adj[u]) {
+            in_degree[v]--;
+            if (in_degree[v] == 0) {
+                q.push(v);
+            }
+        }
+    }
+    // Nếu sz(topo_order) == n thì đồ thị là DAG
+    // Nếu sz(topo_order) &lt; n thì đồ thị có chu trình
+    return topo_order;
+}</code></pre>
+<div class="algo-badge" id="algo-36"><span class="badge-num">36</span></div>
+<pre><code>// 7. LCA
+    template&lt;typename T, class F = function&lt;T(const T&amp;, const T&amp;)&gt;&gt;
+    struct LCA {
+        int n, LOG;
+        vector&lt;vector&lt;int&gt;&gt; parent;
+        vector&lt;vector&lt;T&gt;&gt; val;
+        vector&lt;int&gt; depth;
+        vector&lt;vector&lt;pair&lt;int, T&gt;&gt;&gt; adj;
+        F func; // hàm gộp (vd: max, min, cộng)
+        T identity; // giá trị đơn vị (vd: -inf, +inf, 0,...)
+
+        LCA(int n, F func, T identity) : n(n), func(func), identity(identity) {
+            LOG = 1;
+            while ((1 &lt;&lt; LOG) &lt;= n) LOG++;
+            parent.assign(LOG, vector&lt;int&gt;(n + 1, 0));
+            val.assign(LOG, vector&lt;T&gt;(n + 1, identity));
+            depth.assign(n + 1, 0);
+            adj.assign(n + 1, {});
+        }
+
+        void addEdge(int u, int v, T w) {
+            adj[u].push_back({v, w});
+            adj[v].push_back({u, w});
+        }
+
+        void dfs(int u, int p) {
+            for (auto [v, w] : adj[u]) {
+                if (v == p) continue;
+                parent[0][v] = u;
+                val[0][v] = w;
+                depth[v] = depth[u] + 1;
+                dfs(v, u);
+            }
+        }
+
+        void build(int root = 1) {
+            dfs(root, 0);
+            for (int k = 1; k &lt; LOG; k++) {
+                for (int u = 1; u &lt;= n; u++) {
+                    int mid = parent[k - 1][u];
+                    parent[k][u] = parent[k - 1][mid];
+                    val[k][u] = func(val[k - 1][u], val[k - 1][mid]);
+                }
+            }
+        }
+
+        T query(int u, int v) {
+            if (u == v) return identity;
+            T res = identity;
+            if (depth[u] &lt; depth[v]) swap(u, v);
+            int diff = depth[u] - depth[v];
+            for (int k = LOG - 1; k &gt;= 0; k--) {
+                if ((diff &gt;&gt; k) &amp; 1) {
+                    res = func(res, val[k][u]);
+                    u = parent[k][u];
+                }
+            }
+            if (u == v) return res;
+            for (int k = LOG - 1; k &gt;= 0; k--) {
+                if (parent[k][u] != parent[k][v]) {
+                    res = func(res, func(val[k][u], val[k][v]));
+                    u = parent[k][u];
+                    v = parent[k][v];
+                }
+            }
+            return func(res, func(val[0][u], val[0][v]));
+        }
+    };</code></pre>
+<div class="algo-badge" id="algo-37"><span class="badge-num">37</span></div>
+<pre><code>// 8. Euler tour
+int in[MAX_N], out[MAX_N], cnt = 0;
+void DFS(int u, int p){
+    in[u] = ++cnt;
+    for(auto x : adj[u]){
+        if(x != p){
+            DFS(x, u);
+        }
+    }
+    out[u] = cnt;
+}
+void solve() {
+    cin &gt;&gt; n &gt;&gt; m;
+    init_graph(n);
+    // Dùng cho Kruskal
+    vector&lt;Edge&gt; edge_list;
+    // Dùng cho DSU
+    // DSU dsu(n); 
+    for (int i = 0; i &lt; m; ++i) {
+        int u, v;int w;cin &gt;&gt; u &gt;&gt; v &gt;&gt; w; // Đồ thị có trọng số</code></pre>
+<div class="algo-badge" id="algo-38"><span class="badge-num">38</span></div>
+<pre><code>        // 1. Cho đồ thị không trọng số (DFS, BFS, TopoSort)
+        // adj[u].pb(v);
+        // adj[v].pb(u); // Bỏ comment nếu là đồ thị vô hướng</code></pre>
+<div class="algo-badge" id="algo-39"><span class="badge-num">39</span></div>
+<pre><code>        // 2. Cho đồ thị có trọng số (Dijkstra)
+        adj_weighted[u].pb({v, w});
+        adj_weighted[v].pb({u, w}); // Bỏ comment nếu là đồ thị vô hướng</code></pre>
+<div class="algo-badge" id="algo-40"><span class="badge-num">40</span></div>
+<pre><code>        // 3. Cho Kruskal
+        edge_list.pb({u, v, w});
+    }
+
+    // --- VÍ DỤ CÁCH GỌI HÀM ---
+
+    // // Ví dụ 1: Chạy DFS từ đỉnh 1
+    // fill(all(visited), false);
+    // dfs(1);
+
+    // // Ví dụ 2: Chạy BFS từ đỉnh 1 và in khoảng cách
+    // fill(all(visited), false);
+    // vi dist_bfs = bfs(1);
+    // for (int i = 1; i &lt;= n; ++i)
+    //     cout &lt;&lt; &quot;Dist from 1 to &quot; &lt;&lt; i &lt;&lt; &quot; = &quot; &lt;&lt; dist_bfs[i] &lt;&lt; &quot;\n&quot;;
+
+    // // Ví dụ 3: Chạy Dijkstra từ đỉnh 1 và in khoảng cách
+    // vll dist_dijkstra = dijkstra(1);
+    // for (int i = 1; i &lt;= n; ++i) 
+    //     cout &lt;&lt; &quot;Shortest path from 1 to &quot; &lt;&lt; i &lt;&lt; &quot; = &quot; &lt;&lt; dist_dijkstra[i] &lt;&lt; &quot;\n&quot;;
+
+    // // Ví dụ 4: Chạy Kruskal
+    // DSU dsu_kruskal(n);
+    // ll mst_cost = kruskal(edge_list, dsu_kruskal);
+    // cout &lt;&lt; &quot;MST cost: &quot; &lt;&lt; mst_cost &lt;&lt; &quot;\n&quot;;
+    
+    // // Ví dụ 5: Chạy TopoSort
+    // vi topo_order = kahn_topo_sort();
+    // if (sz(topo_order) &lt; n) {
+    //     cout &lt;&lt; &quot;Graph has a cycle!\n&quot;;
+    // } else {
+    //     cout &lt;&lt; &quot;Topo order: &quot;;
+    //     for (int node : topo_order)
+    //         cout &lt;&lt; node &lt;&lt; &quot; &quot;;
+    //     cout &lt;&lt; &quot;\n&quot;;
+    // }
+
+    // Ví dụ 7 : LCA
+    /*  lca(số đỉnh tối đa, hàm muốn thực hiện vs mảng val, giá trị khởi tạo)
+        LCA&lt;int&gt; lca(n, [](int a, int b){ return max(a, b); }, (int)-1e18);
+
+        for (int i = 1; i &lt; n; i++) {
+            int u, v, w;cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
+            lca.addEdge(u, v, w);
+        }
+        lca.build(1);
+        while (q--) {
+            int u, v;cin &gt;&gt; u &gt;&gt; v;
+            cout &lt;&lt; lca.query(u, v) &lt;&lt; &quot;\n&quot;;
+        }*/
+}</code></pre>
+</section>
+<section class="section" id="04-string-algorithms"><h1>String Algorithms</h1>
+<h2 id="04-string-algorithms-string">string.cpp</h2>
+<div class="algo-badge" id="algo-41"><span class="badge-num">41</span></div>
+<pre><code>// 1. STRING HASHING (DOUBLE HASHING)
+struct StringHash {
+    vll hash1, hash2;vll pow1, pow2;int n;
+
+    StringHash(const string&amp; s) {
+        n = sz(s);
+        hash1.resize(n + 1);hash2.resize(n + 1);
+        pow1.resize(n + 1);pow2.resize(n + 1);
+        pow1[0] = pow2[0] = 1;hash1[0] = hash2[0] = 0;
+
+        for (int i = 0; i &lt; n; ++i) {
+            pow1[i + 1] = (pow1[i] * BASE) % MOD1;
+            pow2[i + 1] = (pow2[i] * BASE) % MOD2;
+            hash1[i + 1] = (hash1[i] * BASE + (s[i] - &#x27;a&#x27; + 1)) % MOD1;
+            hash2[i + 1] = (hash2[i] * BASE + (s[i] - &#x27;a&#x27; + 1)) % MOD2;
+        }</code></pre>
+<div class="algo-badge" id="algo-42"><span class="badge-num">42</span></div>
+<pre><code>        // 8. AHO-CORASICK
+        struct AhoCorasick {
+            struct Node { int next[26], link = 0, out = 0; Node() { fill(next, next +
+                26, -1); } };
+            vector&lt;Node&gt; trie;
+            AhoCorasick() { trie.pb(Node()); }
+            void add(string s) {
+                int u = 0;
+                for (char c : s) {
+                    int x = c - &#x27;a&#x27;;
+                    if (trie[u].next[x] == -1) trie[u].next[x] = sz(trie),
+                        trie.pb(Node());
+                    u = trie[u].next[x];
+                }
+                trie[u].out++;
+            }
+            void build() {
+                queue&lt;int&gt; q;
+                for (int c = 0; c &lt; 26; c++) {
+                    int v = trie[0].next[c];
+                    if (v == -1) trie[0].next[c] = 0;
+                    else q.push(v);
+                }
+                while (!q.empty()) {
+                    int u = q.front(); q.pop();
+                    trie[u].out += trie[trie[u].link].out;
+                    for (int c = 0; c &lt; 26; c++) {
+                        int v = trie[u].next[c];
+                        if (v == -1) trie[u].next[c] = trie[trie[u].link].next[c];
+                        else trie[v].link = trie[trie[u].link].next[c], q.push(v);
+                    }
+                }
+            }
+            int count_matches(string text) {
+                int u = 0, ans = 0;
+                for (char c : text) u = trie[u].next[c - &#x27;a&#x27;], ans += trie[u].out;
+                return ans;
+            }
+        };</code></pre>
+<div class="algo-badge" id="algo-43"><span class="badge-num">43</span></div>
+<pre><code>        // 9. SUFFIX AUTOMATON
+        struct SuffixAutomaton {
+            struct State { int next[26], link, len; State() : link(-1), len(0) {
+                fill(next, next + 26, -1); } };
+            vector&lt;State&gt; st; int last = 0;
+            SuffixAutomaton(string s = &quot;&quot;) { st.pb(State()); for (char c : s) extend(c);
+                }
+            void extend(char ch) {
+                int c = ch - &#x27;a&#x27;, cur = sz(st); st.pb(State()); st[cur].len =
+                    st[last].len + 1;
+                int p = last;
+                while (p != -1 &amp;&amp; st[p].next[c] == -1) st[p].next[c] = cur, p =
+                    st[p].link;
+                if (p == -1) st[cur].link = 0;
+                else {
+                    int q = st[p].next[c];
+                    if (st[p].len + 1 == st[q].len) st[cur].link = q;
+                    else {
+                        int clone = sz(st); st.pb(st[q]); st[clone].len = st[p].len + 1;
+                        while (p != -1 &amp;&amp; st[p].next[c] == q) st[p].next[c] = clone, p =
+                            st[p].link;
+                        st[q].link = st[cur].link = clone;
+                    }
+                }
+                last = cur;
+            }
+            bool contains(string s) {
+                int u = 0;
+                for (char c : s) {
+                    u = st[u].next[c - &#x27;a&#x27;];
+                    if (u == -1) return false;
+                }
+                return true;
+            }
+        };
+    }
+    // Lấy hash của chuỗi con s[l...r] (0-based)
+    pll get_hash(int l, int r) {
+        ll h1 = (hash1[r + 1] - (hash1[l] * pow1[r - l + 1]) % MOD1 + MOD1) % MOD1;
+        ll h2 = (hash2[r + 1] - (hash2[l] * pow2[r - l + 1]) % MOD2 + MOD2) % MOD2;
+        return {h1, h2};
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-44"><span class="badge-num">44</span></div>
+<pre><code>// 2. KMP (KNUTH-MORRIS-PRATT)
+// Xây dựng mảng LPS (Longest Proper Prefix which is also Suffix)
+vi build_lps(const string&amp; pattern) {
+    int i = 1;int m = sz(pattern);vi lps(m, 0);int len = 0; // Độ dài của lps trước đó
+
+    while (i &lt; m) {
+        if (pattern[i] == pattern[len]) {
+            len++; lps[i] = len; i++;
+        } else {
+            if (len != 0) {
+                len = lps[len - 1];
+            } else {
+                lps[i] = 0; i++;
+            }
+        }
+    }
+    return lps;
+}
+// Tìm tất cả vị trí xuất hiện của pattern trong text
+vi kmp_search(const string&amp; text, const string&amp; pattern) {
+    int n = sz(text);int m = sz(pattern);
+    if (m == 0) return {};
+    vi lps = build_lps(pattern);vi matches;
+    int i = 0;int j = 0; // con trỏ cho pattern
+
+    while (i &lt; n) {
+        if (pattern[j] == text[i]) {
+            i++; j++;
+        }
+        if (j == m) {
+            matches.pb(i - j); // Tìm thấy 1 match tại vị trí i - j
+            j = lps[j - 1];
+        } else if (i &lt; n &amp;&amp; pattern[j] != text[i]) {
+            if (j != 0) {
+                j = lps[j - 1];
+            } else {
+                i++;
+            }
+        }
+    }
+    return matches;
+}</code></pre>
+<div class="algo-badge" id="algo-45"><span class="badge-num">45</span></div>
+<pre><code>// 3. Z-ALGORITHM
+// Z[i] = độ dài chuỗi con dài nhất bắt đầu từ i
+//        và cũng là tiền tố của s. Z[0] = 0.
+vi z_function(const string&amp; s) {
+    int n = sz(s);vi z(n, 0);int l = 0, r = 0;
+    for (int i = 1; i &lt; n; ++i) {
+        if (i &lt; r) z[i] = min(r - i, z[i - l]);
+        while (i + z[i] &lt; n &amp;&amp; s[z[i]] == s[i + z[i]]) z[i]++;
+        if (i + z[i] &gt; r) {
+            l = i; r = i + z[i];
+        }
+    }
+    return z;
+}</code></pre>
+<div class="algo-badge" id="algo-46"><span class="badge-num">46</span></div>
+<pre><code>// 4. TRIE (PREFIX TREE)
+struct TrieNode {
+    TrieNode* children[26];
+    bool is_end_of_word;int count; // Đếm số từ đi qua node này (prefix count)
+    TrieNode() {
+        is_end_of_word = false;
+        count = 0;
+        for (int i = 0; i &lt; 26; ++i) {
+            children[i] = nullptr;
+        }
+    }
+};
+
+class Trie {
+public:
+    TrieNode* root;
+    Trie() {
+        root = new TrieNode();
+    }
+
+    void insert(const string&amp; word) {
+        TrieNode* curr = root;
+        for (char c : word) {
+            int idx = c - &#x27;a&#x27;;
+            if (curr-&gt;children[idx] == nullptr) {
+                curr-&gt;children[idx] = new TrieNode();
+            }
+            curr = curr-&gt;children[idx];
+            curr-&gt;count++;
+        }
+        curr-&gt;is_end_of_word = true;
+    }
+
+    bool search(const string&amp; word) {
+        TrieNode* curr = root;
+        for (char c : word) {
+            int idx = c - &#x27;a&#x27;;
+            if (curr-&gt;children[idx] == nullptr) {
+                return false;
+            }
+            curr = curr-&gt;children[idx];
+        }
+        return curr-&gt;is_end_of_word;
+    }
+
+    int count_prefix(const string&amp; prefix) {
+        TrieNode* curr = root;
+        for (char c : prefix) {
+            int idx = c - &#x27;a&#x27;;
+            if (curr-&gt;children[idx] == nullptr) {
+                return 0;
+            }
+            curr = curr-&gt;children[idx];
+        }
+        return curr-&gt;count;
+    }
+};</code></pre>
+<div class="algo-badge" id="algo-47"><span class="badge-num">47</span></div>
+<pre><code>// 5. MANACHER&#x27;S ALGORITHM
+// Tìm chuỗi con đối xứng dài nhất trong O(N)
+// Trả về {độ dài, chuỗi con}
+pair&lt;int, string&gt; manacher(const string&amp; s) {
+    string t = &quot;$#&quot;;
+    for (char c : s) {
+        t += c;
+        t += &#x27;#&#x27;;
+    }
+    t += &#x27;@&#x27;;
+    
+    int n = sz(t);int c = 0, r = 0; // c = tâm, r = bán kính phải
+    vi p(n, 0); // p[i] = bán kính của palindrome tâm i
+    for (int i = 1; i &lt; n - 1; ++i) {
+        int mirr = 2 * c - i; // i&#x27; = mirror của i
+        if (i &lt; r) {
+            p[i] = min(r - i, p[mirr]);
+        }
+        
+        while (t[i + (1 + p[i])] == t[i - (1 + p[i])]) {
+            p[i]++;
+        }
+        
+        if (i + p[i] &gt; r) {
+            c = i;
+            r = i + p[i];
+        }
+    }
+    
+    int max_len = 0;int center_idx = 0;
+    for (int i = 1; i &lt; n - 1; ++i) {
+        if (p[i] &gt; max_len) {
+            max_len = p[i];
+            center_idx = i;
+        }
+    }
+    // (center_idx - 1 - max_len) / 2 là vị trí bắt đầu trong chuỗi s gốc
+    return {max_len, s.substr((center_idx - 1 - max_len) / 2, max_len)};
+}</code></pre>
+<div class="algo-badge" id="algo-48"><span class="badge-num">48</span></div>
+<pre><code>// 6. SUFFIX ARRAY (O(N log N))
+// sa[i] = vị trí bắt đầu của hậu tố nhỏ thứ i
+// pos[i] = xếp hạng của hậu tố bắt đầu tại i
+vi sa;vi lcp; // LCP Array
+void build_suffix_array(const string&amp; s) {
+    string t = s + &quot;$&quot;; // Thêm ký tự $ nhỏ nhất
+    int n = sz(t);
+    sa.assign(n, 0);
+    vi pos(n, 0); // p
+    vi c(n, 0);   // c
+    // k = 0 (sắp xếp theo 1 ký tự)
+    {
+        vector&lt;pair&lt;char, int&gt;&gt; a(n);
+        for(int i = 0; i &lt; n; ++i) a[i] = {t[i], i};
+        sort(all(a));
+        for(int i = 0; i &lt; n; ++i) sa[i] = a[i].sc;
+        c[sa[0]] = 0;
+        for(int i = 1; i &lt; n; ++i) {
+            c[sa[i]] = c[sa[i-1]] + (a[i].ft != a[i-1].ft);
+        }
+    }
+    // k -&gt; k + 1
+    int k = 0;
+    while((1 &lt;&lt; k) &lt; n) {
+        // Sắp xếp theo cặp (c[i], c[i + 2^k])
+        // Dùng counting sort (radix sort)
+        vi pn(n), cn(n); vi cnt(n, 0);
+
+        for (int i = 0; i &lt; n; ++i) pn[i] = (sa[i] - (1 &lt;&lt; k) + n) % n;
+        for (int i = 0; i &lt; n; ++i) cnt[c[pn[i]]]++;
+        for (int i = 1; i &lt; n; ++i) cnt[i] += cnt[i-1];
+        for (int i = n - 1; i &gt;= 0; --i) sa[--cnt[c[pn[i]]]] = pn[i];
+
+        cn[sa[0]] = 0;
+        for(int i = 1; i &lt; n; ++i) {
+            pll cur = {c[sa[i]], c[(sa[i] + (1 &lt;&lt; k)) % n]};
+            pll prev = {c[sa[i-1]], c[(sa[i-1] + (1 &lt;&lt; k)) % n]};
+            cn[sa[i]] = cn[sa[i-1]] + (cur != prev);
+        }
+        c = cn;
+        k++;
+    }
+    // sa.erase(sa.begin()); // Xóa $ nếu cần
+}</code></pre>
+<div class="algo-badge" id="algo-49"><span class="badge-num">49</span></div>
+<pre><code>// 7. LCP ARRAY (O(N)) - Kasai&#x27;s Algorithm
+// lcp[i] = LCP(sa[i], sa[i-1])
+// Cần Suffix Array (sa) đã được build
+void build_lcp_array(const string&amp; s) {
+    int n = sz(s) + 1; // +1 cho ký tự $
+    if (sa.empty() || sz(sa) != n) build_suffix_array(s);
+    
+    lcp.assign(n, 0);
+    vi pos(n, 0); // pos[i] = rank của hậu tố s[i...]
+    for (int i = 0; i &lt; n; ++i) {
+        pos[sa[i]] = i;
+    }
+
+    int k = 0; // k = LCP của hậu tố trước đó
+    for (int i = 0; i &lt; n - 1; ++i) { // i là vị trí bắt đầu
+        if (pos[i] == n - 1) {
+            k = 0; continue;
+        }
+        int j = sa[pos[i] + 1]; // j = vị trí bắt đầu của hậu tố ngay sau
+        while (i + k &lt; n &amp;&amp; j + k &lt; n &amp;&amp; s[i + k] == s[j + k]) k++;
+        lcp[pos[i] + 1] = k;
+        if (k &gt; 0) k--;
+    }
+    // lcp.erase(lcp.begin()); // Xóa lcp của $ nếu cần
+}
+void solve() {
+    string text, pattern;
+    cin &gt;&gt; text &gt;&gt; pattern;
+
+    // --- VÍ DỤ CÁCH GỌI HÀM ---
+
+    // // 1. String Hashing
+    // StringHash text_hash(text);
+    // StringHash pattern_hash(pattern);
+    // pll pattern_h = pattern_hash.get_hash(0, sz(pattern) - 1);
+    // for (int i = 0; i &lt;= sz(text) - sz(pattern); ++i)
+    //     if (text_hash.get_hash(i, i + sz(pattern) - 1) == pattern_h)
+    //         cout &lt;&lt; &quot;Hash match at index &quot; &lt;&lt; i &lt;&lt; &quot;\n&quot;;
+
+    // // 2. KMP
+    // vi matches = kmp_search(text, pattern);
+    // cout &lt;&lt; &quot;KMP matches: &quot;;
+    // for (int idx : matches)
+    //     cout &lt;&lt; idx &lt;&lt; &quot; &quot;;
+    // cout &lt;&lt; &quot;\n&quot;;
+
+    // // 3. Z-Algorithm (dùng để tìm pattern)
+    // string combined = pattern + &quot;$&quot; + text;
+    // vi z = z_function(combined);
+    // cout &lt;&lt; &quot;Z-algo matches: &quot;;
+    // for (int i = sz(pattern) + 1; i &lt; sz(z); ++i) {
+    //     if (z[i] == sz(pattern)) {
+    //         cout &lt;&lt; i - (sz(pattern) + 1) &lt;&lt; &quot; &quot;;
+    //     }
+    // }
+    // cout &lt;&lt; &quot;\n&quot;;
+    
+    // // 4. Trie
+    // Trie trie;
+    // trie.insert(&quot;hello&quot;);// trie.insert(&quot;hell&quot;);// trie.insert(&quot;world&quot;);
+    // cout &lt;&lt; &quot;Search &#x27;hello&#x27;: &quot; &lt;&lt; trie.search(&quot;hello&quot;) &lt;&lt; &quot;\n&quot;;
+    // cout &lt;&lt; &quot;Search &#x27;hel&#x27;: &quot; &lt;&lt; trie.search(&quot;hel&quot;) &lt;&lt; &quot;\n&quot;;
+    // cout &lt;&lt; &quot;Count prefix &#x27;hel&#x27;: &quot; &lt;&lt; trie.count_prefix(&quot;hel&quot;) &lt;&lt; &quot;\n&quot;;
+
+    // // 5. Manacher
+    // pair&lt;int, string&gt; lps = manacher(text);
+    // cout &lt;&lt; &quot;Longest Palindromic Substring: &quot; &lt;&lt; lps.sc &lt;&lt; &quot; (length &quot; &lt;&lt; lps.ft &lt;&lt;
+        &quot;)\n&quot;;
+
+    // // 6. Suffix Array + LCP
+    // build_suffix_array(text);
+    // build_lcp_array(text);
+    
+    // // sa[0] luôn là $ (chuỗi rỗng)
+    // cout &lt;&lt; &quot;Suffix Array (bỏ $):\n&quot;;
+    // for (int i = 1; i &lt; sz(sa); ++i)
+    //     cout &lt;&lt; &quot;Rank &quot; &lt;&lt; i &lt;&lt; &quot;: &quot; &lt;&lt; sa[i] &lt;&lt; &quot; -&gt; &quot; &lt;&lt; text.substr(sa[i]) &lt;&lt;
+        &quot;\n&quot;;
+    // cout &lt;&lt; &quot;LCP Array (bỏ $):\n&quot;;
+    // for (int i = 2; i &lt; sz(lcp); ++i) // Bắt đầu từ 2 để bỏ LCP($, ...)
+    //     cout &lt;&lt; &quot;LCP(&quot; &lt;&lt; sa[i-1] &lt;&lt; &quot;, &quot; &lt;&lt; sa[i] &lt;&lt; &quot;) = &quot; &lt;&lt; lcp[i] &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+</section>
+<section class="section" id="05-advanced-topics"><h1>Advanced Topics</h1>
+<h2 id="05-advanced-topics-topic">topic.cpp</h2>
+<div class="algo-badge" id="algo-50"><span class="badge-num">50</span></div>
+<pre><code>// 1. MATRIX EXPONENTIATION
+/*ll binpow(ll a, ll b, ll m) {
+    a %= m;
+    ll res = 1;
+    while (b &gt; 0) {
+        if (b &amp; 1) res = (res * a) % m;
+        a = (a * a) % m;b &gt;&gt;= 1;
+    }
+    return res;
+}*/
+struct Matrix {
+    int dim;vector&lt;vll&gt; mat;
+    Matrix(int _dim) : dim(_dim), mat(_dim, vll(_dim, 0)) {}
+    // Phép nhân ma trận
+    Matrix operator*(const Matrix&amp; other) const {
+        Matrix result(dim);
+        for (int i = 0; i &lt; dim; ++i) 
+            for (int j = 0; j &lt; dim; ++j) 
+                for (int k = 0; k &lt; dim; ++k) 
+                    result.mat[i][j] = (result.mat[i][j] + mat[i][k] * other.mat[k][j])
+                        % MOD;
+        return result;
+    }
+    // Tạo ma trận đơn vị
+    static Matrix identity(int dim) {
+        Matrix I(dim);
+        for (int i = 0; i &lt; dim; ++i) I.mat[i][i] = 1;
+        return I;
+    }
+};
+// Lũy thừa ma trận (dùng binpow)
+Matrix matrix_pow(Matrix a, ll b) {
+    Matrix res = Matrix::identity(a.dim);
+    while (b &gt; 0) {
+        if (b &amp; 1) res = res * a;
+        a = a * a;b &gt;&gt;= 1;
+    }
+    return res;
+}</code></pre>
+<div class="algo-badge" id="algo-51"><span class="badge-num">51</span></div>
+<pre><code>// 2. BASIC DP
+// 0/1 Knapsack: giá trị lớn nhất với tổng trọng lượng không quá W
+ll knapsack01(vector&lt;int&gt;&amp; weight, vector&lt;ll&gt;&amp; value, int W) {
+    vll dp(W + 1, 0);
+    for (int i = 0; i &lt; sz(weight); i++)
+        for (int w = W; w &gt;= weight[i]; w--)
+            dp[w] = max(dp[w], dp[w - weight[i]] + value[i]);
+    return dp[W];
+}
+// LIS: trả về độ dài dãy con tăng chặt
+int LIS(vector&lt;ll&gt;&amp; a) {
+    vll tail;
+    for (ll x : a) {
+        auto it = lower_bound(all(tail), x);
+        if (it == tail.end()) tail.pb(x);
+        else *it = x;
+    }
+    return sz(tail);
+}
+// Digit DP: đếm số trong [0, N] không chứa chữ số c
+ll count_without_digit(string N, int c) {
+    vector&lt;vector&lt;vector&lt;ll&gt;&gt;&gt; memo(sz(N) + 1, vector&lt;vector&lt;ll&gt;&gt;(2, vector&lt;ll&gt;(2,
+        -1)));
+    function&lt;ll(int, int, int)&gt; dfs = [&amp;](int i, int tight, int started) -&gt; ll {
+        if (i == sz(N)) return 1;
+        ll&amp; ans = memo[i][tight][started];
+        if (ans != -1) return ans;
+        ans = 0;
+        int lim = tight ? N[i] - &#x27;0&#x27; : 9;
+        for (int d = 0; d &lt;= lim; d++)
+            if (d != c || !started)
+                ans += dfs(i + 1, tight &amp;&amp; d == lim, started || d != 0);
+        return ans;
+    };
+    return dfs(0, 1, 0);
+}</code></pre>
+<div class="algo-badge" id="algo-52"><span class="badge-num">52</span></div>
+<pre><code>// 3. BASIC GEOMETRY
+struct Point {
+    ld x, y;
+    Point operator+(Point p) const { return {x + p.x, y + p.y}; }
+    Point operator-(Point p) const { return {x - p.x, y - p.y}; }
+    Point operator*(ld k) const { return {x * k, y * k}; }
+};
+ld cross(Point a, Point b) { return a.x * b.y - a.y * b.x; }
+ld dot(Point a, Point b) { return a.x * b.x + a.y * b.y; }
+int orientation(Point a, Point b, Point c) {
+    ld z = cross(b - a, c - a);
+    return (z &gt; 1e-12) - (z &lt; -1e-12);
+}
+bool on_segment(Point a, Point b, Point p) {
+    return orientation(a, b, p) == 0 &amp;&amp; dot(p - a, p - b) &lt;= 1e-12;
+}
+bool segments_intersect(Point a, Point b, Point c, Point d) {
+    int x = orientation(a, b, c), y = orientation(a, b, d);
+    int z = orientation(c, d, a), t = orientation(c, d, b);
+    if (!x &amp;&amp; on_segment(a, b, c)) return true;
+    if (!y &amp;&amp; on_segment(a, b, d)) return true;
+    if (!z &amp;&amp; on_segment(c, d, a)) return true;
+    if (!t &amp;&amp; on_segment(c, d, b)) return true;
+    return x != y &amp;&amp; z != t;
+}
+vector&lt;Point&gt; convex_hull(vector&lt;Point&gt; p) {
+    sort(all(p), [](Point a, Point b) { return a.x != b.x ? a.x &lt; b.x : a.y &lt; b.y; });
+    p.erase(unique(all(p), [](Point a, Point b) {
+        return abs(a.x - b.x) &lt; 1e-12 &amp;&amp; abs(a.y - b.y) &lt; 1e-12;
+    }), p.end());
+    if (sz(p) &lt;= 1) return p;
+    vector&lt;Point&gt; h;
+    for (Point x : p) {
+        while (sz(h) &gt;= 2 &amp;&amp; cross(h.back() - h[sz(h) - 2], x - h.back()) &lt;= 0)
+            h.pop_back();
+        h.pb(x);
+    }
+    int lower = sz(h);
+    for (int i = sz(p) - 2; i &gt;= 0; i--) {
+        while (sz(h) &gt; lower &amp;&amp; cross(h.back() - h[sz(h) - 2], p[i] - h.back()) &lt;= 0)
+            h.pop_back();
+        h.pb(p[i]);
+    }
+    h.pop_back();
+    return h;
+}
+ld polygon_area(vector&lt;Point&gt;&amp; p) {
+    ld area = 0;
+    for (int i = 0; i &lt; sz(p); i++) area += cross(p[i], p[(i + 1) % sz(p)]);
+    return abs(area) / 2;
+}
+bool point_in_polygon(Point p, vector&lt;Point&gt;&amp; poly) {
+    bool inside = false;
+    for (int i = 0, j = sz(poly) - 1; i &lt; sz(poly); j = i++) {
+        if (on_segment(poly[j], poly[i], p)) return true;
+        bool cross_y = (poly[i].y &gt; p.y) != (poly[j].y &gt; p.y);
+        if (cross_y &amp;&amp; p.x &lt; (poly[j].x - poly[i].x) * (p.y - poly[i].y)
+                              / (poly[j].y - poly[i].y) + poly[i].x)
+            inside = !inside;
+    }
+    return inside;
+}</code></pre>
+<div class="algo-badge" id="algo-53"><span class="badge-num">53</span></div>
+<pre><code>// 4. MONOTONIC STACK / QUEUE
+vector&lt;int&gt; next_greater(vector&lt;ll&gt;&amp; a) {
+    int n = sz(a); vi ans(n, -1), st;
+    for (int i = 0; i &lt; n; i++) {
+        while (!st.empty() &amp;&amp; a[st.back()] &lt; a[i])
+            ans[st.back()] = i, st.pop_back();
+        st.pb(i);
+    }
+    return ans;
+}
+vector&lt;ll&gt; sliding_min(vector&lt;ll&gt;&amp; a, int k) {
+    deque&lt;int&gt; dq; vector&lt;ll&gt; ans;
+    for (int i = 0; i &lt; sz(a); i++) {
+        while (!dq.empty() &amp;&amp; dq.front() &lt;= i - k) dq.pop_front();
+        while (!dq.empty() &amp;&amp; a[dq.back()] &gt;= a[i]) dq.pop_back();
+        dq.push_back(i);
+        if (i &gt;= k - 1) ans.pb(a[dq.front()]);
+    }
+    return ans;
+}</code></pre>
+<div class="algo-badge" id="algo-54"><span class="badge-num">54</span></div>
+<pre><code>// 5. BITMASK DP / SOS DP
+void sos_dp(vll&amp; dp) {
+    int n = __lg(sz(dp));
+    for (int bit = 0; bit &lt; n; bit++)
+        for (int mask = 0; mask &lt; sz(dp); mask++)
+            if (mask &amp; (1 &lt;&lt; bit)) dp[mask] += dp[mask ^ (1 &lt;&lt; bit)];
+}
+pair&lt;ll, ll&gt; min_cost_max_flow(int n, int s, int t, vector&lt;tuple&lt;int, int, ll, ll&gt;&gt;&amp;
+    edges) {
+    struct MCEdge { int to, rev; ll cap, cost; };
+    vector&lt;vector&lt;MCEdge&gt;&gt; g(n);
+    auto add_edge = [&amp;](int u, int v, ll cap, ll cost) {
+        g[u].pb({v, sz(g[v]), cap, cost});
+        g[v].pb({u, sz(g[u]) - 1, 0, -cost});
+    };
+    for (auto [u, v, cap, cost] : edges) add_edge(u, v, cap, cost);
+    ll total_cost = 0, total_flow = 0;
+    while (true) {
+        vll dist(n, LINF); vi pv(n), pe(n); queue&lt;int&gt; q; vector&lt;bool&gt; inq(n);
+        dist[s] = 0; q.push(s); inq[s] = 1;
+        while (!q.empty()) {
+            int u = q.front(); q.pop(); inq[u] = 0;
+            for (int i = 0; i &lt; sz(g[u]); i++) {
+                auto&amp; e = g[u][i];
+                if (e.cap &amp;&amp; dist[e.to] &gt; dist[u] + e.cost) {
+                    dist[e.to] = dist[u] + e.cost; pv[e.to] = u; pe[e.to] = i;
+                    if (!inq[e.to]) q.push(e.to), inq[e.to] = 1;
+                }
+            }
+        }
+        if (dist[t] == LINF) break;
+        ll flow = LINF;
+        for (int v = t; v != s; v = pv[v]) flow = min(flow, g[pv[v]][pe[v]].cap);
+        for (int v = t; v != s; v = pv[v]) {
+            auto&amp; e = g[pv[v]][pe[v]];
+            e.cap -= flow; g[v][e.rev].cap += flow;
+        }
+        total_flow += flow; total_cost += flow * dist[t];
+    }
+    return {total_flow, total_cost};
+}</code></pre>
+<div class="algo-badge" id="algo-55"><span class="badge-num">55</span></div>
+<pre><code>// 6. GAUSSIAN ELIMINATION
+// Giải hệ Ax = b; trả về nghiệm, false nếu vô nghiệm.
+bool gaussian(vector&lt;vector&lt;ld&gt;&gt; a, vector&lt;ld&gt;&amp; ans) {
+    int n = sz(a), m = n ? sz(a[0]) - 1 : 0, row = 0;
+    vector&lt;int&gt; where(m, -1);
+    for (int col = 0; col &lt; m &amp;&amp; row &lt; n; col++) {
+        int sel = row;
+        for (int i = row; i &lt; n; i++)
+            if (abs(a[i][col]) &gt; abs(a[sel][col])) sel = i;
+        if (abs(a[sel][col]) &lt; 1e-12) continue;
+        swap(a[sel], a[row]); where[col] = row;
+        for (int i = 0; i &lt; n; i++) if (i != row) {
+            ld c = a[i][col] / a[row][col];
+            for (int j = col; j &lt;= m; j++) a[i][j] -= a[row][j] * c;
+        }
+        row++;
+    }
+    for (int i = 0; i &lt; n; i++) {
+        ld sum = 0;
+        for (int j = 0; j &lt; m; j++) sum += abs(a[i][j]);
+        if (sum &lt; 1e-12 &amp;&amp; abs(a[i][m]) &gt; 1e-12) return false;
+    }
+    ans.assign(m, 0);
+    for (int i = 0; i &lt; m; i++) if (where[i] != -1)
+        ans[i] = a[where[i]][m] / a[where[i]][i];
+    return true;
+}</code></pre>
+<div class="algo-badge" id="algo-56"><span class="badge-num">56</span></div>
+<pre><code>// 7. FFT POLYNOMIAL MULTIPLICATION
+using cd = complex&lt;ld&gt;;
+const ld PI = acosl(-1);
+void fft(vector&lt;cd&gt;&amp; a, bool invert) {
+    int n = sz(a);
+    for (int i = 1, j = 0; i &lt; n; i++) {
+        int bit = n &gt;&gt; 1;
+        for (; j &amp; bit; bit &gt;&gt;= 1) j ^= bit;
+        j ^= bit;
+        if (i &lt; j) swap(a[i], a[j]);
+    }
+    for (int len = 2; len &lt;= n; len &lt;&lt;= 1) {
+        cd wlen = polar((ld)1, 2 * PI / len * (invert ? -1 : 1));
+        for (int i = 0; i &lt; n; i += len) {
+            cd w(1);
+            for (int j = 0; j &lt; len / 2; j++) {
+                cd u = a[i + j], v = a[i + j + len / 2] * w;
+                a[i + j] = u + v; a[i + j + len / 2] = u - v; w *= wlen;
+            }
+        }
+    }
+    if (invert) for (cd&amp; x : a) x /= n;
+}
+vector&lt;ll&gt; multiply(vector&lt;ll&gt; a, vector&lt;ll&gt; b) {
+    int n = 1;
+    while (n &lt; sz(a) + sz(b)) n &lt;&lt;= 1;
+    vector&lt;cd&gt; fa(all(a)), fb(all(b)); fa.resize(n); fb.resize(n);
+    fft(fa, false); fft(fb, false);
+    for (int i = 0; i &lt; n; i++) fa[i] *= fb[i];
+    fft(fa, true); vector&lt;ll&gt; res(sz(a) + sz(b) - 1);
+    for (int i = 0; i &lt; sz(res); i++) res[i] = llround(fa[i].real());
+    return res;
+}</code></pre>
+<div class="algo-badge" id="algo-57"><span class="badge-num">57</span></div>
+<pre><code>// 2. DINIC&#x27;S ALGORITHM (MAX FLOW)
+struct Edge {
+    int to;ll cap;  // Khả năng thông qua
+    ll flow;int rev; // Chỉ số của cạnh ngược
+};
+struct Dinic {
+    int n;vector&lt;vector&lt;Edge&gt;&gt; adj;vi level; // Đồ thị mức (cho BFS)
+    vi ptr;   // Con trỏ (cho DFS)
+    Dinic(int _n) : n(_n), adj(_n) {}
+
+    void add_edge(int u, int v, ll cap) {
+        Edge fwd = {v, cap, 0, sz(adj[v])};
+        Edge bwd = {u, 0, 0, sz(adj[u])}; // Cạnh ngược ban đầu có cap = 0
+        adj[u].pb(fwd);
+        adj[v].pb(bwd);
+    }
+    // Xây dựng đồ thị mức
+    bool bfs(int s, int t) {
+        level.assign(n, -1);level[s] = 0;
+        queue&lt;int&gt; q;
+        q.push(s);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            for (auto&amp; edge : adj[u]) {
+                if (edge.cap - edge.flow &gt; 0 &amp;&amp; level[edge.to] == -1) {
+                    level[edge.to] = level[u] + 1;
+                    q.push(edge.to);
+                }
+            }
+        }
+        return level[t] != -1;
+    }
+    // Đẩy luồng bằng DFS
+    ll dfs(int u, int t, ll pushed) {
+        if (pushed == 0) return 0;
+        if (u == t) return pushed;
+        
+        for (int&amp; cid = ptr[u]; cid &lt; sz(adj[u]); ++cid) {
+            auto&amp; edge = adj[u][cid];int v = edge.to;
+            if (level[u] + 1 != level[v] || edge.cap - edge.flow == 0) continue;
+            
+            ll tr = dfs(v, t, min(pushed, edge.cap - edge.flow));
+            if (tr == 0) continue;
+            
+            edge.flow += tr;
+            adj[v][edge.rev].flow -= tr; // Cập nhật cạnh ngược
+            return tr;
+        }
+        return 0;
+    }
+    // Tính luồng cực đại từ s đến t
+    ll max_flow(int s, int t) {
+        ll total_flow = 0;
+        while (bfs(s, t)) {
+            ptr.assign(n, 0);
+            while (ll pushed = dfs(s, t, LINF)) total_flow += pushed;
+        }
+        return total_flow;
+    }
+};
+void solve() {
+    int n, m;
+    cin &gt;&gt; n &gt;&gt; m;
+
+    // --- VÍ DỤ CÁCH GỌI HÀM ---
+    
+    // // 1. Matrix Exponentiation (Ví dụ: tính Fibonacci)
+    // Matrix T(2);
+    // T.mat[0][0] = 1; T.mat[0][1] = 1;
+    // T.mat[1][0] = 1; T.mat[1][1] = 0;
+    // Matrix T_n = matrix_pow(T, n - 1);
+    // // (F_n, F_{n-1}) = (F_1, F_0) * T^(n-1) = (1, 0) * T^(n-1)
+    // cout &lt;&lt; &quot;Fib(n) = &quot; &lt;&lt; T_n.mat[0][0] &lt;&lt; &quot;\n&quot;;
+
+    // // 2. Dinic Max Flow (Giả sử 0 là nguồn, n-1 là đích)
+    // Dinic flow_solver(n);
+    // for (int i = 0; i &lt; m; ++i) {
+    //     int u, v;
+    //     ll cap;
+    //     cin &gt;&gt; u &gt;&gt; v &gt;&gt; cap;
+    //     flow_solver.add_edge(u, v, cap);
+    // }
+    // cout &lt;&lt; &quot;Max flow = &quot; &lt;&lt; flow_solver.max_flow(0, n - 1) &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+</section>
+<aside class="appendix">
+<h1>Algorithm Index</h1>
+<h2>Math &amp; Number Theory</h2>
+<ul class="algo-list"><li><span class="idx-num">1</span><a href="#algo-1">Catalan</a></li><li><span class="idx-num">2</span><a href="#algo-2">Stars and bars</a></li><li><span class="idx-num">3</span><a href="#algo-3">Basic</a></li><li><span class="idx-num">4</span><a href="#algo-4">Binary Exponentiation</a></li><li><span class="idx-num">5</span><a href="#algo-5">Sieve</a></li><li><span class="idx-num">6</span><a href="#algo-6">Modular Combinatorics</a></li><li><span class="idx-num">7</span><a href="#algo-7">Euler Phi</a></li><li><span class="idx-num">8</span><a href="#algo-8">Extended GCD (for non-prime MOD)</a></li><li><span class="idx-num">9</span><a href="#algo-9">Lucas Theorem (MOD must be prime)</a></li><li><span class="idx-num">10</span><a href="#algo-10">Chinese Remainder Theorem</a></li><li><span class="idx-num">11</span><a href="#algo-11">Miller Rabin</a></li></ul>
+<h2>Data Structures</h2>
+<ul class="algo-list"><li><span class="idx-num">12</span><a href="#algo-12">Fenwick Tree (BIT)</a></li><li><span class="idx-num">13</span><a href="#algo-13">Segment Tree</a></li><li><span class="idx-num">14</span><a href="#algo-14">Segment Tree with Lazy Propagation</a></li><li><span class="idx-num">15</span><a href="#algo-15">Sparse Table (for RMQ / GCD / etc.)</a></li><li><span class="idx-num">16</span><a href="#algo-16">DSU ROLLBACK</a></li><li><span class="idx-num">17</span><a href="#algo-17">PERSISTENT SEGMENT TREE</a></li><li><span class="idx-num">18</span><a href="#algo-18">LICHAO TREE (Convex-Hull trick)</a></li></ul>
+<h2>Graphs</h2>
+<ul class="algo-list"><li><span class="idx-num">19</span><a href="#algo-19">TREE DP + REROOTING DP</a></li><li><span class="idx-num">20</span><a href="#algo-20">CENTROID DECOMPOSITION</a></li><li><span class="idx-num">21</span><a href="#algo-21">HOPCROFT-KARP (BIPARTITE MATCHING)</a></li><li><span class="idx-num">22</span><a href="#algo-22">DSU (DISJOINT SET UNION) / UNION-FIND</a></li><li><span class="idx-num">23</span><a href="#algo-23">DFS (DEPTH FIRST SEARCH)</a></li><li><span class="idx-num">24</span><a href="#algo-24">BFS (BREADTH FIRST SEARCH)</a></li><li><span class="idx-num">25</span><a href="#algo-25">DIJKSTRA (ĐƯỜNG ĐI NGẮN NHẤT)</a></li><li><span class="idx-num">26</span><a href="#algo-26">BELLMAN-FORD</a></li><li><span class="idx-num">27</span><a href="#algo-27">KRUSKAL (MINIMUM SPANNING TREE)</a></li><li><span class="idx-num">28</span><a href="#algo-28">0-1 BFS</a></li><li><span class="idx-num">29</span><a href="#algo-29">FLOYD-WARSHALL</a></li><li><span class="idx-num">30</span><a href="#algo-30">SCC (KOSARAJU)</a></li><li><span class="idx-num">31</span><a href="#algo-31">BRIDGES AND ARTICULATION POINTS</a></li><li><span class="idx-num">32</span><a href="#algo-32">BIPARTITE MATCHING (KUHN)</a></li><li><span class="idx-num">33</span><a href="#algo-33">HEAVY-LIGHT DECOMPOSITION</a></li><li><span class="idx-num">34</span><a href="#algo-34">2-SAT</a></li><li><span class="idx-num">35</span><a href="#algo-35">TOPOLOGICAL SORT (KAHN&#x27;S ALGORITHM)</a></li><li><span class="idx-num">36</span><a href="#algo-36">LCA</a></li><li><span class="idx-num">37</span><a href="#algo-37">Euler tour</a></li><li><span class="idx-num">38</span><a href="#algo-38">Cho đồ thị không trọng số (DFS, BFS, TopoSort)</a></li><li><span class="idx-num">39</span><a href="#algo-39">Cho đồ thị có trọng số (Dijkstra)</a></li><li><span class="idx-num">40</span><a href="#algo-40">Cho Kruskal</a></li></ul>
+<h2>String Algorithms</h2>
+<ul class="algo-list"><li><span class="idx-num">41</span><a href="#algo-41">STRING HASHING (DOUBLE HASHING)</a></li><li><span class="idx-num">42</span><a href="#algo-42">AHO-CORASICK</a></li><li><span class="idx-num">43</span><a href="#algo-43">SUFFIX AUTOMATON</a></li><li><span class="idx-num">44</span><a href="#algo-44">KMP (KNUTH-MORRIS-PRATT)</a></li><li><span class="idx-num">45</span><a href="#algo-45">Z-ALGORITHM</a></li><li><span class="idx-num">46</span><a href="#algo-46">TRIE (PREFIX TREE)</a></li><li><span class="idx-num">47</span><a href="#algo-47">MANACHER&#x27;S ALGORITHM</a></li><li><span class="idx-num">48</span><a href="#algo-48">SUFFIX ARRAY (O(N log N))</a></li><li><span class="idx-num">49</span><a href="#algo-49">LCP ARRAY (O(N)) - Kasai&#x27;s Algorithm</a></li></ul>
+<h2>Advanced Topics</h2>
+<ul class="algo-list"><li><span class="idx-num">50</span><a href="#algo-50">MATRIX EXPONENTIATION</a></li><li><span class="idx-num">51</span><a href="#algo-51">BASIC DP</a></li><li><span class="idx-num">52</span><a href="#algo-52">BASIC GEOMETRY</a></li><li><span class="idx-num">53</span><a href="#algo-53">MONOTONIC STACK / QUEUE</a></li><li><span class="idx-num">54</span><a href="#algo-54">BITMASK DP / SOS DP</a></li><li><span class="idx-num">55</span><a href="#algo-55">GAUSSIAN ELIMINATION</a></li><li><span class="idx-num">56</span><a href="#algo-56">FFT POLYNOMIAL MULTIPLICATION</a></li><li><span class="idx-num">57</span><a href="#algo-57">DINIC&#x27;S ALGORITHM (MAX FLOW)</a></li></ul>
+</aside>
+</body>
+</html>
