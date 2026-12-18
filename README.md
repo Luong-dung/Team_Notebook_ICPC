@@ -7,8 +7,10 @@
 README_INDEX.md
 ## Export notebook to PDF
 
-Generate a print-ready A4 landscape HTML with two columns, preserving each
-source line without wrapping it horizontally:
+[Open the print-ready PDF](icpc_notebook.pdf) (A4 landscape).
+
+Generate a print-ready A4 landscape HTML with two columns. Long source lines
+wrap within the columns.
 
 ```powershell
 python .\export_notebook.py

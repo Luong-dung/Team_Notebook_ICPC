@@ -123,6 +123,17 @@ pre {
   white-space: pre;
   overflow-x: visible;
 }
+@media print {
+  .section + .section {
+    break-before: page;
+  }
+  pre {
+    font: 8pt/1.1 "Cascadia Mono", "Consolas", monospace;
+  }
+  pre code {
+    font: inherit;
+  }
+}
 </style>
 </head>
 <body>
@@ -165,25 +176,87 @@ ll rand(ll left,ll right){
     uniform_int_distribution&lt;ll&gt; rd(left,right);
     return rd(rng);
 }</code></pre>
+<h2 id="00-base-template-fast_io">fast_io.cpp</h2>
+<div class="algo-badge" id="algo-1"><span class="badge-num">1</span></div>
+<pre><code>// ---------- Fast I/O (fread) ----------
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+namespace fastio
+{
+    char buf[1&lt;&lt;20],*p=buf,*q=buf;
+    inline int gc()
+    {
+        if(p==q)
+        {
+            p=buf;
+            q=buf+fread(buf,1,sizeof(buf),stdin);
+            if(p==q) return EOF;
+        }
+        return (unsigned char)*p++;
+    }
+    inline int token()
+    {
+        int c;
+        do c=gc(); while(c!=EOF&amp;&amp;c&lt;=&#x27; &#x27;);
+        return c;
+    }
+    inline void rd(char &amp;c) { c=(char)token(); }
+    inline void rd(string &amp;s)
+    {
+        s.clear();
+        for(int c=token();c&gt;&#x27; &#x27;;c=gc()) s+=(char)c;
+    }
+    inline void rd(double &amp;x) { string s; rd(s); x=stod(s); }
+    template&lt;class T&gt; inline void rd(T &amp;x)
+    {
+        int c=token();
+        bool neg=(c==&#x27;-&#x27;);
+        if(neg||c==&#x27;+&#x27;) c=gc();
+        x=0;
+        for(;c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;;c=gc())
+            x=x*10+(neg?&#x27;0&#x27;-c:c-&#x27;0&#x27;);
+    }
+    template&lt;class T&gt; inline void rd(vector&lt;T&gt; &amp;v)
+    {
+        for(auto &amp;x:v) rd(x);
+    }
+}
+
+// Input hop le. Dung printf khi doc bang rd, khong tron cin/scanf.
+int main()
+{
+    using fastio::rd;
+    int n,m;
+    rd(n); rd(m);
+    vector&lt;int&gt; a((size_t)n*m); // a[(size_t)i*m+j], i,j tu 0
+    rd(a); // doi sang vector&lt;char&gt; hoac vector&lt;double&gt; neu can
+    long long sum=0;
+    for(int x:a) sum+=x;
+    printf(&quot;%lld\n&quot;,sum);
+    // Doc bien le: rd(k); rd(ch); rd(s); rd(d);
+}</code></pre>
 </section>
 <section class="section" id="01-math-number-theory"><h1>Math &amp; Number Theory</h1>
 <h2 id="01-math-number-theory-math">math.cpp</h2>
 <pre><code>struct Math {
     using ll = long long;
     const ll MOD = 1e9 + 7; // chỉnh tùy bài</code></pre>
-<div class="algo-badge" id="algo-1"><span class="badge-num">1</span></div>
+<div class="algo-badge" id="algo-2"><span class="badge-num">2</span></div>
 <pre><code>    // ---------- Catalan ---------
     /*  1/(n + 1) * (2n)C(n)  */</code></pre>
-<div class="algo-badge" id="algo-2"><span class="badge-num">2</span></div>
-<pre><code>    // ---------- Stars and bars --------
-    /* x1​ + x2 ​+ ⋯ + xd ​= s // 0 ≤ xi​ ≤ b // ans =  ∑(i : 0 -&gt; d)​ (−1)^i * (d C
-        i​)(d−1 C s+d−1−(b+1)i​) */</code></pre>
 <div class="algo-badge" id="algo-3"><span class="badge-num">3</span></div>
+<pre><code>    // ---------- Stars and bars --------
+    /* x1​ + x2 ​+ ⋯ + xd ​= s // 0 ≤ xi​ ≤ b // ans =  ∑(i : 0 -&gt; d)​ (−1)^i *
+        (d C i​)(d−1 C s+d−1−(b+1)i​) */</code></pre>
+<div class="algo-badge" id="algo-4"><span class="badge-num">4</span></div>
 <pre><code>    // ---------- Basic ----------
     ll add(ll a, ll b) { a += b; if (a &gt;= MOD) a -= MOD; return a; }
     ll sub(ll a, ll b) { a -= b; if (a &lt; 0) a += MOD; return a; }
     ll mul(ll a, ll b) { return (a * 1LL * b) % MOD; }</code></pre>
-<div class="algo-badge" id="algo-4"><span class="badge-num">4</span></div>
+<div class="algo-badge" id="algo-5"><span class="badge-num">5</span></div>
 <pre><code>    // ---------- Binary Exponentiation ----------
     ll power(ll a, ll b, ll mod = 1000000007) {
         ll res = 1 % mod; a %= mod;
@@ -194,7 +267,7 @@ ll rand(ll left,ll right){
         return res;
     }
     ll inv(ll a) { return power(a, MOD - 2); } // MOD phải là prime</code></pre>
-<div class="algo-badge" id="algo-5"><span class="badge-num">5</span></div>
+<div class="algo-badge" id="algo-6"><span class="badge-num">6</span></div>
 <pre><code>    // ---------- Sieve ----------
     vector&lt;int&gt; primes;
     vector&lt;bool&gt; is_prime;
@@ -208,7 +281,7 @@ ll rand(ll left,ll right){
         for (int i = 2; i &lt;= n; i++)
             if (is_prime[i]) primes.push_back(i);
     }</code></pre>
-<div class="algo-badge" id="algo-6"><span class="badge-num">6</span></div>
+<div class="algo-badge" id="algo-7"><span class="badge-num">7</span></div>
 <pre><code>    // ---------- Modular Combinatorics ----------
     vector&lt;ll&gt; fact, invfact;
     void init_combi(int n) {
@@ -217,13 +290,14 @@ ll rand(ll left,ll right){
         fact[0] = 1;
         for (int i = 1; i &lt;= n; i++) fact[i] = mul(fact[i - 1], i);
         invfact[n] = inv(fact[n]);
-        for (int i = n - 1; i &gt;= 0; i--) invfact[i] = mul(invfact[i + 1], i + 1);
+        for (int i = n - 1; i &gt;= 0; i--) invfact[i] = mul(invfact[i + 1], i +
+            1);
     }
     ll C(int n, int k) {
         if (k &lt; 0 || k &gt; n) return 0;
         return mul(fact[n], mul(invfact[k], invfact[n - k]));
     }</code></pre>
-<div class="algo-badge" id="algo-7"><span class="badge-num">7</span></div>
+<div class="algo-badge" id="algo-8"><span class="badge-num">8</span></div>
 <pre><code>    // ---------- Euler Phi ----------
     ll phi(ll n) {
         ll res = n;
@@ -236,7 +310,7 @@ ll rand(ll left,ll right){
         if (n &gt; 1) res -= res / n;
         return res;
     }</code></pre>
-<div class="algo-badge" id="algo-8"><span class="badge-num">8</span></div>
+<div class="algo-badge" id="algo-9"><span class="badge-num">9</span></div>
 <pre><code>    // ---------- Extended GCD (for non-prime MOD) ----------
     ll extgcd(ll a, ll b, ll &amp;x, ll &amp;y) {
         if (!b) { x = 1; y = 0; return a; }
@@ -254,7 +328,7 @@ ll rand(ll left,ll right){
         x = (x % m + m) % m;
         return x;
     }</code></pre>
-<div class="algo-badge" id="algo-9"><span class="badge-num">9</span></div>
+<div class="algo-badge" id="algo-10"><span class="badge-num">10</span></div>
 <pre><code>    // ---------- Lucas Theorem (MOD must be prime) ----------
     ll lucas(ll n, ll k, ll p) {
         if (k &lt; 0 || k &gt; n) return 0;
@@ -272,7 +346,7 @@ ll rand(ll left,ll right){
         }
         return ans;
     }</code></pre>
-<div class="algo-badge" id="algo-10"><span class="badge-num">10</span></div>
+<div class="algo-badge" id="algo-11"><span class="badge-num">11</span></div>
 <pre><code>    // ---------- Chinese Remainder Theorem ----------
     // Returns x modulo lcm(m[i]); assumes pairwise coprime moduli.
     ll CRT(vector&lt;ll&gt; a, vector&lt;ll&gt; m) {
@@ -284,7 +358,7 @@ ll rand(ll left,ll right){
         }
         return (x + M) % M;
     }</code></pre>
-<div class="algo-badge" id="algo-11"><span class="badge-num">11</span></div>
+<div class="algo-badge" id="algo-12"><span class="badge-num">12</span></div>
 <pre><code>    // ---------- Miller Rabin --------------
     bool test(long long a, long long n, long long k, long long m){
         long long mod = power(a, m, n); // a^m % n
@@ -317,7 +391,7 @@ ll rand(ll left,ll right){
 <h2 id="02-data-structures-data">data.cpp</h2>
 <pre><code>struct DataStructures {
     using ll = long long;</code></pre>
-<div class="algo-badge" id="algo-12"><span class="badge-num">12</span></div>
+<div class="algo-badge" id="algo-13"><span class="badge-num">13</span></div>
 <pre><code>    // ==================== Fenwick Tree (BIT) ====================
     struct Fenwick {
         int n;
@@ -334,7 +408,7 @@ ll rand(ll left,ll right){
         }
         ll range_sum(int l, int r) { return sum(r) - sum(l - 1); }
     };</code></pre>
-<div class="algo-badge" id="algo-13"><span class="badge-num">13</span></div>
+<div class="algo-badge" id="algo-14"><span class="badge-num">14</span></div>
 <pre><code>    // ==================== Segment Tree ====================
     struct SegmentTree {
         int n;
@@ -366,13 +440,15 @@ ll rand(ll left,ll right){
         }
         ll query(int l, int r) { return query(1, 1, n, l, r); }
     };</code></pre>
-<div class="algo-badge" id="algo-14"><span class="badge-num">14</span></div>
-<pre><code>    // ==================== Segment Tree with Lazy Propagation ====================
+<div class="algo-badge" id="algo-15"><span class="badge-num">15</span></div>
+<pre><code>    // ==================== Segment Tree with Lazy Propagation
+        ====================
     struct SegmentTreeLazy {
         int n;
         vector&lt;ll&gt; st, lazy;
         SegmentTreeLazy(int n = 0) { init(n); }
-        void init(int n_) { n = n_; st.assign(4 * n, 0); lazy.assign(4 * n, 0); }
+        void init(int n_) { n = n_; st.assign(4 * n, 0); lazy.assign(4 * n, 0);
+            }
         void push(int id, int l, int r) {
             if (lazy[id] == 0) return;
             st[id] += 1LL * (r - l + 1) * lazy[id];
@@ -404,8 +480,9 @@ ll rand(ll left,ll right){
                  + query(id &lt;&lt; 1 | 1, mid + 1, r, u, v);
         }
     };</code></pre>
-<div class="algo-badge" id="algo-15"><span class="badge-num">15</span></div>
-<pre><code>    // ==================== Sparse Table (for RMQ / GCD / etc.) ====================
+<div class="algo-badge" id="algo-16"><span class="badge-num">16</span></div>
+<pre><code>    // ==================== Sparse Table (for RMQ / GCD / etc.)
+        ====================
     struct SparseTable {
         int n, K;
         vector&lt;vector&lt;ll&gt;&gt; st;
@@ -431,7 +508,7 @@ ll rand(ll left,ll right){
             return f(st[k][l], st[k][r - (1 &lt;&lt; k) + 1]);
         }
     };</code></pre>
-<div class="algo-badge" id="algo-16"><span class="badge-num">16</span></div>
+<div class="algo-badge" id="algo-17"><span class="badge-num">17</span></div>
 <pre><code>    // ==================== DSU ROLLBACK ====================
     struct DSURollback {
         vi parent, size;
@@ -454,11 +531,12 @@ ll rand(ll left,ll right){
             while (sz(history) &gt; snap) {
                 auto [v, old_sz] = history.back(); history.pop_back();
                 if (v == -1) continue;
-                int u = parent[v]; parent[v] = v; size[u] = old_sz; components++;
+                int u = parent[v]; parent[v] = v; size[u] = old_sz;
+                    components++;
             }
         }
     };</code></pre>
-<div class="algo-badge" id="algo-17"><span class="badge-num">17</span></div>
+<div class="algo-badge" id="algo-18"><span class="badge-num">18</span></div>
 <pre><code>    // ==================== PERSISTENT SEGMENT TREE ====================
     struct PersistentSegTree {
         struct Node { int left, right; ll sum; };
@@ -469,9 +547,10 @@ ll rand(ll left,ll right){
             tree[cur].sum += val;
             if (l != r) {
                 int mid = (l + r) &gt;&gt; 1;
-                if (pos &lt;= mid) tree[cur].left = update(tree[old].left, l, mid, pos,
+                if (pos &lt;= mid) tree[cur].left = update(tree[old].left, l, mid,
+                    pos, val);
+                else tree[cur].right = update(tree[old].right, mid + 1, r, pos,
                     val);
-                else tree[cur].right = update(tree[old].right, mid + 1, r, pos, val);
             }
             return cur;
         }
@@ -483,8 +562,9 @@ ll rand(ll left,ll right){
                  + query(tree[id].right, mid + 1, r, ql, qr);
         }
     };</code></pre>
-<div class="algo-badge" id="algo-18"><span class="badge-num">18</span></div>
-<pre><code>    // ================= LICHAO TREE (Convex-Hull trick) ==============================
+<div class="algo-badge" id="algo-19"><span class="badge-num">19</span></div>
+<pre><code>    // ================= LICHAO TREE (Convex-Hull trick)
+        ==============================
     struct Line {
         ll a, b;
         Line(ll _a = 0, ll _b = 1e18) : a(_a), b(_b) {}
@@ -493,7 +573,8 @@ ll rand(ll left,ll right){
         const int MAXX;
         vector&lt;Line&gt; tree;
 
-        LichaoTree(int _MAXX) : MAXX(_MAXX) { tree.assign(4 * MAXX + 5, Line()); }
+        LichaoTree(int _MAXX) : MAXX(_MAXX) { tree.assign(4 * MAXX + 5, Line());
+            }
 
         ll f(const Line&amp; line, int x) { return line.a * x + line.b; }
 
@@ -537,7 +618,7 @@ void init_graph(int num_nodes) {
     adj_weighted.assign(n + 1, vpii());
     visited.assign(n + 1, false);
 }</code></pre>
-<div class="algo-badge" id="algo-19"><span class="badge-num">19</span></div>
+<div class="algo-badge" id="algo-20"><span class="badge-num">20</span></div>
 <pre><code>// 13. TREE DP + REROOTING DP
 // Ví dụ: tổng khoảng cách từ mọi đỉnh tới tất cả đỉnh còn lại
 vector&lt;ll&gt; tree_distance_sum(vector&lt;vi&gt;&amp; g) {
@@ -557,7 +638,7 @@ vector&lt;ll&gt; tree_distance_sum(vector&lt;vi&gt;&amp; g) {
     reroot(1, 0);
     return ans;
 }</code></pre>
-<div class="algo-badge" id="algo-20"><span class="badge-num">20</span></div>
+<div class="algo-badge" id="algo-21"><span class="badge-num">21</span></div>
 <pre><code>// 14. CENTROID DECOMPOSITION
 struct CentroidDecomposition {
     int n;
@@ -583,7 +664,7 @@ struct CentroidDecomposition {
         for (int v : g[c]) if (!dead[v]) build(v, c);
     }
 };</code></pre>
-<div class="algo-badge" id="algo-21"><span class="badge-num">21</span></div>
+<div class="algo-badge" id="algo-22"><span class="badge-num">22</span></div>
 <pre><code>// 15. HOPCROFT-KARP (BIPARTITE MATCHING)
 struct HopcroftKarp {
     int n, m;
@@ -625,7 +706,7 @@ struct HopcroftKarp {
         return ans;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-22"><span class="badge-num">22</span></div>
+<div class="algo-badge" id="algo-23"><span class="badge-num">23</span></div>
 <pre><code>// 1. DSU (DISJOINT SET UNION) / UNION-FIND
 struct DSU {
     vi parent;vi sz; // Kích thước của mỗi tập
@@ -651,7 +732,7 @@ struct DSU {
         return true;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-23"><span class="badge-num">23</span></div>
+<div class="algo-badge" id="algo-24"><span class="badge-num">24</span></div>
 <pre><code>// 2. DFS (DEPTH FIRST SEARCH)
 // Dùng biến toàn cục: adj, visited
 void dfs(int u) {
@@ -663,7 +744,7 @@ void dfs(int u) {
         }
     }
 }</code></pre>
-<div class="algo-badge" id="algo-24"><span class="badge-num">24</span></div>
+<div class="algo-badge" id="algo-25"><span class="badge-num">25</span></div>
 <pre><code>// 3. BFS (BREADTH FIRST SEARCH)
 // Dùng biến toàn cục: adj
 // Trả về vector khoảng cách từ start_node
@@ -685,7 +766,7 @@ vi bfs(int start_node) {
     }
     return dist;
 }</code></pre>
-<div class="algo-badge" id="algo-25"><span class="badge-num">25</span></div>
+<div class="algo-badge" id="algo-26"><span class="badge-num">26</span></div>
 <pre><code>// 4. DIJKSTRA (ĐƯỜNG ĐI NGẮN NHẤT)
 // Dùng adj_weighted
 // Trả về vector khoảng cách từ start_node
@@ -714,7 +795,7 @@ vll dijkstra(int start_node) {
     }
     return dist;
 }</code></pre>
-<div class="algo-badge" id="algo-26"><span class="badge-num">26</span></div>
+<div class="algo-badge" id="algo-27"><span class="badge-num">27</span></div>
 <pre><code>// 5. BELLMAN-FORD
 // Trả về khoảng cách; có chu trình âm nếu relax được ở lần thứ n
 vll bellman_ford(int start, vector&lt;tuple&lt;int, int, ll&gt;&gt;&amp; edges) {
@@ -728,7 +809,7 @@ vll bellman_ford(int start, vector&lt;tuple&lt;int, int, ll&gt;&gt;&amp; edges) 
     }
     return dist;
 }</code></pre>
-<div class="algo-badge" id="algo-27"><span class="badge-num">27</span></div>
+<div class="algo-badge" id="algo-28"><span class="badge-num">28</span></div>
 <pre><code>// 5. KRUSKAL (MINIMUM SPANNING TREE)
 struct Edge {
     int u, v, w;
@@ -753,7 +834,7 @@ ll kruskal(vector&lt;Edge&gt;&amp; edge_list, DSU&amp; dsu) {
         return -1; // Hoặc LINF, tùy vào bài toán
     return mst_cost;
 }</code></pre>
-<div class="algo-badge" id="algo-28"><span class="badge-num">28</span></div>
+<div class="algo-badge" id="algo-29"><span class="badge-num">29</span></div>
 <pre><code>// 6. 0-1 BFS
 // Cạnh chỉ có trọng số 0 hoặc 1
 vi zero_one_bfs(int start, vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp; g) {
@@ -773,7 +854,7 @@ vi zero_one_bfs(int start, vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt;&amp;
     }
     return dist;
 }</code></pre>
-<div class="algo-badge" id="algo-29"><span class="badge-num">29</span></div>
+<div class="algo-badge" id="algo-30"><span class="badge-num">30</span></div>
 <pre><code>// 7. FLOYD-WARSHALL
 void floyd_warshall(vector&lt;vector&lt;ll&gt;&gt;&amp; d) {
     int n = sz(d);
@@ -783,7 +864,7 @@ void floyd_warshall(vector&lt;vector&lt;ll&gt;&gt;&amp; d) {
                 if (d[i][k] &lt; LINF &amp;&amp; d[k][j] &lt; LINF)
                     d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
 }</code></pre>
-<div class="algo-badge" id="algo-30"><span class="badge-num">30</span></div>
+<div class="algo-badge" id="algo-31"><span class="badge-num">31</span></div>
 <pre><code>// 8. SCC (KOSARAJU)
 struct SCC {
     int n, comp_cnt = 0;
@@ -807,7 +888,7 @@ struct SCC {
         return comp_cnt;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-31"><span class="badge-num">31</span></div>
+<div class="algo-badge" id="algo-32"><span class="badge-num">32</span></div>
 <pre><code>// 9. BRIDGES AND ARTICULATION POINTS
 struct Bridges {
     int n, timer = 0;
@@ -833,15 +914,15 @@ struct Bridges {
     }
     void build() { for (int i = 1; i &lt;= n; i++) if (!tin[i]) dfs(i); }
 };</code></pre>
-<div class="algo-badge" id="algo-32"><span class="badge-num">32</span></div>
+<div class="algo-badge" id="algo-33"><span class="badge-num">33</span></div>
 <pre><code>// 10. BIPARTITE MATCHING (KUHN)
 struct BipartiteMatching {
     int n, m;
     vector&lt;vi&gt; g;
     vi match;
     vi used;
-    BipartiteMatching(int n, int m) : n(n), m(m), g(n + 1), match(m + 1, 0), used(n + 1)
-        {}
+    BipartiteMatching(int n, int m) : n(n), m(m), g(n + 1), match(m + 1, 0),
+        used(n + 1) {}
     void add_edge(int u, int v) { g[u].pb(v); }
     bool dfs(int u) {
         if (used[u]) return false;
@@ -862,7 +943,7 @@ struct BipartiteMatching {
         return ans;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-33"><span class="badge-num">33</span></div>
+<div class="algo-badge" id="algo-34"><span class="badge-num">34</span></div>
 <pre><code>// 11. HEAVY-LIGHT DECOMPOSITION
 struct HLD {
     int n, timer = 0;
@@ -898,7 +979,7 @@ struct HLD {
         query_segment(pos[u], pos[v]);
     }
 };</code></pre>
-<div class="algo-badge" id="algo-34"><span class="badge-num">34</span></div>
+<div class="algo-badge" id="algo-35"><span class="badge-num">35</span></div>
 <pre><code>// 12. 2-SAT
 struct TwoSAT {
     int n;
@@ -918,7 +999,7 @@ struct TwoSAT {
         return true;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-35"><span class="badge-num">35</span></div>
+<div class="algo-badge" id="algo-36"><span class="badge-num">36</span></div>
 <pre><code>// 6. TOPOLOGICAL SORT (KAHN&#x27;S ALGORITHM)
 // Dùng cho đồ thị có hướng (DAG)
 // Dùng biến toàn cục: adj
@@ -954,7 +1035,7 @@ vi kahn_topo_sort() {
     // Nếu sz(topo_order) &lt; n thì đồ thị có chu trình
     return topo_order;
 }</code></pre>
-<div class="algo-badge" id="algo-36"><span class="badge-num">36</span></div>
+<div class="algo-badge" id="algo-37"><span class="badge-num">37</span></div>
 <pre><code>// 7. LCA
     template&lt;typename T, class F = function&lt;T(const T&amp;, const T&amp;)&gt;&gt;
     struct LCA {
@@ -1023,7 +1104,7 @@ vi kahn_topo_sort() {
             return func(res, func(val[0][u], val[0][v]));
         }
     };</code></pre>
-<div class="algo-badge" id="algo-37"><span class="badge-num">37</span></div>
+<div class="algo-badge" id="algo-38"><span class="badge-num">38</span></div>
 <pre><code>// 8. Euler tour
 int in[MAX_N], out[MAX_N], cnt = 0;
 void DFS(int u, int p){
@@ -1044,15 +1125,15 @@ void solve() {
     // DSU dsu(n); 
     for (int i = 0; i &lt; m; ++i) {
         int u, v;int w;cin &gt;&gt; u &gt;&gt; v &gt;&gt; w; // Đồ thị có trọng số</code></pre>
-<div class="algo-badge" id="algo-38"><span class="badge-num">38</span></div>
+<div class="algo-badge" id="algo-39"><span class="badge-num">39</span></div>
 <pre><code>        // 1. Cho đồ thị không trọng số (DFS, BFS, TopoSort)
         // adj[u].pb(v);
         // adj[v].pb(u); // Bỏ comment nếu là đồ thị vô hướng</code></pre>
-<div class="algo-badge" id="algo-39"><span class="badge-num">39</span></div>
+<div class="algo-badge" id="algo-40"><span class="badge-num">40</span></div>
 <pre><code>        // 2. Cho đồ thị có trọng số (Dijkstra)
         adj_weighted[u].pb({v, w});
         adj_weighted[v].pb({u, w}); // Bỏ comment nếu là đồ thị vô hướng</code></pre>
-<div class="algo-badge" id="algo-40"><span class="badge-num">40</span></div>
+<div class="algo-badge" id="algo-41"><span class="badge-num">41</span></div>
 <pre><code>        // 3. Cho Kruskal
         edge_list.pb({u, v, w});
     }
@@ -1072,7 +1153,8 @@ void solve() {
     // // Ví dụ 3: Chạy Dijkstra từ đỉnh 1 và in khoảng cách
     // vll dist_dijkstra = dijkstra(1);
     // for (int i = 1; i &lt;= n; ++i) 
-    //     cout &lt;&lt; &quot;Shortest path from 1 to &quot; &lt;&lt; i &lt;&lt; &quot; = &quot; &lt;&lt; dist_dijkstra[i] &lt;&lt; &quot;\n&quot;;
+    //     cout &lt;&lt; &quot;Shortest path from 1 to &quot; &lt;&lt; i &lt;&lt; &quot; = &quot; &lt;&lt; dist_dijkstra[i]
+        &lt;&lt; &quot;\n&quot;;
 
     // // Ví dụ 4: Chạy Kruskal
     // DSU dsu_kruskal(n);
@@ -1107,7 +1189,7 @@ void solve() {
 </section>
 <section class="section" id="04-string-algorithms"><h1>String Algorithms</h1>
 <h2 id="04-string-algorithms-string">string.cpp</h2>
-<div class="algo-badge" id="algo-41"><span class="badge-num">41</span></div>
+<div class="algo-badge" id="algo-42"><span class="badge-num">42</span></div>
 <pre><code>// 1. STRING HASHING (DOUBLE HASHING)
 struct StringHash {
     vll hash1, hash2;vll pow1, pow2;int n;
@@ -1124,11 +1206,11 @@ struct StringHash {
             hash1[i + 1] = (hash1[i] * BASE + (s[i] - &#x27;a&#x27; + 1)) % MOD1;
             hash2[i + 1] = (hash2[i] * BASE + (s[i] - &#x27;a&#x27; + 1)) % MOD2;
         }</code></pre>
-<div class="algo-badge" id="algo-42"><span class="badge-num">42</span></div>
+<div class="algo-badge" id="algo-43"><span class="badge-num">43</span></div>
 <pre><code>        // 8. AHO-CORASICK
         struct AhoCorasick {
-            struct Node { int next[26], link = 0, out = 0; Node() { fill(next, next +
-                26, -1); } };
+            struct Node { int next[26], link = 0, out = 0; Node() { fill(next,
+                next + 26, -1); } };
             vector&lt;Node&gt; trie;
             AhoCorasick() { trie.pb(Node()); }
             void add(string s) {
@@ -1153,25 +1235,28 @@ struct StringHash {
                     trie[u].out += trie[trie[u].link].out;
                     for (int c = 0; c &lt; 26; c++) {
                         int v = trie[u].next[c];
-                        if (v == -1) trie[u].next[c] = trie[trie[u].link].next[c];
-                        else trie[v].link = trie[trie[u].link].next[c], q.push(v);
+                        if (v == -1) trie[u].next[c] =
+                            trie[trie[u].link].next[c];
+                        else trie[v].link = trie[trie[u].link].next[c],
+                            q.push(v);
                     }
                 }
             }
             int count_matches(string text) {
                 int u = 0, ans = 0;
-                for (char c : text) u = trie[u].next[c - &#x27;a&#x27;], ans += trie[u].out;
+                for (char c : text) u = trie[u].next[c - &#x27;a&#x27;], ans +=
+                    trie[u].out;
                 return ans;
             }
         };</code></pre>
-<div class="algo-badge" id="algo-43"><span class="badge-num">43</span></div>
+<div class="algo-badge" id="algo-44"><span class="badge-num">44</span></div>
 <pre><code>        // 9. SUFFIX AUTOMATON
         struct SuffixAutomaton {
             struct State { int next[26], link, len; State() : link(-1), len(0) {
                 fill(next, next + 26, -1); } };
             vector&lt;State&gt; st; int last = 0;
-            SuffixAutomaton(string s = &quot;&quot;) { st.pb(State()); for (char c : s) extend(c);
-                }
+            SuffixAutomaton(string s = &quot;&quot;) { st.pb(State()); for (char c : s)
+                extend(c); }
             void extend(char ch) {
                 int c = ch - &#x27;a&#x27;, cur = sz(st); st.pb(State()); st[cur].len =
                     st[last].len + 1;
@@ -1183,9 +1268,10 @@ struct StringHash {
                     int q = st[p].next[c];
                     if (st[p].len + 1 == st[q].len) st[cur].link = q;
                     else {
-                        int clone = sz(st); st.pb(st[q]); st[clone].len = st[p].len + 1;
-                        while (p != -1 &amp;&amp; st[p].next[c] == q) st[p].next[c] = clone, p =
-                            st[p].link;
+                        int clone = sz(st); st.pb(st[q]); st[clone].len =
+                            st[p].len + 1;
+                        while (p != -1 &amp;&amp; st[p].next[c] == q) st[p].next[c] =
+                            clone, p = st[p].link;
                         st[q].link = st[cur].link = clone;
                     }
                 }
@@ -1203,16 +1289,19 @@ struct StringHash {
     }
     // Lấy hash của chuỗi con s[l...r] (0-based)
     pll get_hash(int l, int r) {
-        ll h1 = (hash1[r + 1] - (hash1[l] * pow1[r - l + 1]) % MOD1 + MOD1) % MOD1;
-        ll h2 = (hash2[r + 1] - (hash2[l] * pow2[r - l + 1]) % MOD2 + MOD2) % MOD2;
+        ll h1 = (hash1[r + 1] - (hash1[l] * pow1[r - l + 1]) % MOD1 + MOD1) %
+            MOD1;
+        ll h2 = (hash2[r + 1] - (hash2[l] * pow2[r - l + 1]) % MOD2 + MOD2) %
+            MOD2;
         return {h1, h2};
     }
 };</code></pre>
-<div class="algo-badge" id="algo-44"><span class="badge-num">44</span></div>
+<div class="algo-badge" id="algo-45"><span class="badge-num">45</span></div>
 <pre><code>// 2. KMP (KNUTH-MORRIS-PRATT)
 // Xây dựng mảng LPS (Longest Proper Prefix which is also Suffix)
 vi build_lps(const string&amp; pattern) {
-    int i = 1;int m = sz(pattern);vi lps(m, 0);int len = 0; // Độ dài của lps trước đó
+    int i = 1;int m = sz(pattern);vi lps(m, 0);int len = 0; // Độ dài của lps
+        trước đó
 
     while (i &lt; m) {
         if (pattern[i] == pattern[len]) {
@@ -1251,7 +1340,7 @@ vi kmp_search(const string&amp; text, const string&amp; pattern) {
     }
     return matches;
 }</code></pre>
-<div class="algo-badge" id="algo-45"><span class="badge-num">45</span></div>
+<div class="algo-badge" id="algo-46"><span class="badge-num">46</span></div>
 <pre><code>// 3. Z-ALGORITHM
 // Z[i] = độ dài chuỗi con dài nhất bắt đầu từ i
 //        và cũng là tiền tố của s. Z[0] = 0.
@@ -1266,7 +1355,7 @@ vi z_function(const string&amp; s) {
     }
     return z;
 }</code></pre>
-<div class="algo-badge" id="algo-46"><span class="badge-num">46</span></div>
+<div class="algo-badge" id="algo-47"><span class="badge-num">47</span></div>
 <pre><code>// 4. TRIE (PREFIX TREE)
 struct TrieNode {
     TrieNode* children[26];
@@ -1324,7 +1413,7 @@ public:
         return curr-&gt;count;
     }
 };</code></pre>
-<div class="algo-badge" id="algo-47"><span class="badge-num">47</span></div>
+<div class="algo-badge" id="algo-48"><span class="badge-num">48</span></div>
 <pre><code>// 5. MANACHER&#x27;S ALGORITHM
 // Tìm chuỗi con đối xứng dài nhất trong O(N)
 // Trả về {độ dài, chuỗi con}
@@ -1364,7 +1453,7 @@ pair&lt;int, string&gt; manacher(const string&amp; s) {
     // (center_idx - 1 - max_len) / 2 là vị trí bắt đầu trong chuỗi s gốc
     return {max_len, s.substr((center_idx - 1 - max_len) / 2, max_len)};
 }</code></pre>
-<div class="algo-badge" id="algo-48"><span class="badge-num">48</span></div>
+<div class="algo-badge" id="algo-49"><span class="badge-num">49</span></div>
 <pre><code>// 6. SUFFIX ARRAY (O(N log N))
 // sa[i] = vị trí bắt đầu của hậu tố nhỏ thứ i
 // pos[i] = xếp hạng của hậu tố bắt đầu tại i
@@ -1409,7 +1498,7 @@ void build_suffix_array(const string&amp; s) {
     }
     // sa.erase(sa.begin()); // Xóa $ nếu cần
 }</code></pre>
-<div class="algo-badge" id="algo-49"><span class="badge-num">49</span></div>
+<div class="algo-badge" id="algo-50"><span class="badge-num">50</span></div>
 <pre><code>// 7. LCP ARRAY (O(N)) - Kasai&#x27;s Algorithm
 // lcp[i] = LCP(sa[i], sa[i-1])
 // Cần Suffix Array (sa) đã được build
@@ -1476,8 +1565,8 @@ void solve() {
 
     // // 5. Manacher
     // pair&lt;int, string&gt; lps = manacher(text);
-    // cout &lt;&lt; &quot;Longest Palindromic Substring: &quot; &lt;&lt; lps.sc &lt;&lt; &quot; (length &quot; &lt;&lt; lps.ft &lt;&lt;
-        &quot;)\n&quot;;
+    // cout &lt;&lt; &quot;Longest Palindromic Substring: &quot; &lt;&lt; lps.sc &lt;&lt; &quot; (length &quot; &lt;&lt;
+        lps.ft &lt;&lt; &quot;)\n&quot;;
 
     // // 6. Suffix Array + LCP
     // build_suffix_array(text);
@@ -1486,16 +1575,17 @@ void solve() {
     // // sa[0] luôn là $ (chuỗi rỗng)
     // cout &lt;&lt; &quot;Suffix Array (bỏ $):\n&quot;;
     // for (int i = 1; i &lt; sz(sa); ++i)
-    //     cout &lt;&lt; &quot;Rank &quot; &lt;&lt; i &lt;&lt; &quot;: &quot; &lt;&lt; sa[i] &lt;&lt; &quot; -&gt; &quot; &lt;&lt; text.substr(sa[i]) &lt;&lt;
-        &quot;\n&quot;;
+    //     cout &lt;&lt; &quot;Rank &quot; &lt;&lt; i &lt;&lt; &quot;: &quot; &lt;&lt; sa[i] &lt;&lt; &quot; -&gt; &quot; &lt;&lt; text.substr(sa[i])
+        &lt;&lt; &quot;\n&quot;;
     // cout &lt;&lt; &quot;LCP Array (bỏ $):\n&quot;;
     // for (int i = 2; i &lt; sz(lcp); ++i) // Bắt đầu từ 2 để bỏ LCP($, ...)
-    //     cout &lt;&lt; &quot;LCP(&quot; &lt;&lt; sa[i-1] &lt;&lt; &quot;, &quot; &lt;&lt; sa[i] &lt;&lt; &quot;) = &quot; &lt;&lt; lcp[i] &lt;&lt; &quot;\n&quot;;
+    //     cout &lt;&lt; &quot;LCP(&quot; &lt;&lt; sa[i-1] &lt;&lt; &quot;, &quot; &lt;&lt; sa[i] &lt;&lt; &quot;) = &quot; &lt;&lt; lcp[i] &lt;&lt;
+        &quot;\n&quot;;
 }</code></pre>
 </section>
 <section class="section" id="05-advanced-topics"><h1>Advanced Topics</h1>
 <h2 id="05-advanced-topics-topic">topic.cpp</h2>
-<div class="algo-badge" id="algo-50"><span class="badge-num">50</span></div>
+<div class="algo-badge" id="algo-51"><span class="badge-num">51</span></div>
 <pre><code>// 1. MATRIX EXPONENTIATION
 /*ll binpow(ll a, ll b, ll m) {
     a %= m;
@@ -1515,8 +1605,8 @@ struct Matrix {
         for (int i = 0; i &lt; dim; ++i) 
             for (int j = 0; j &lt; dim; ++j) 
                 for (int k = 0; k &lt; dim; ++k) 
-                    result.mat[i][j] = (result.mat[i][j] + mat[i][k] * other.mat[k][j])
-                        % MOD;
+                    result.mat[i][j] = (result.mat[i][j] + mat[i][k] *
+                        other.mat[k][j]) % MOD;
         return result;
     }
     // Tạo ma trận đơn vị
@@ -1535,7 +1625,7 @@ Matrix matrix_pow(Matrix a, ll b) {
     }
     return res;
 }</code></pre>
-<div class="algo-badge" id="algo-51"><span class="badge-num">51</span></div>
+<div class="algo-badge" id="algo-52"><span class="badge-num">52</span></div>
 <pre><code>// 2. BASIC DP
 // 0/1 Knapsack: giá trị lớn nhất với tổng trọng lượng không quá W
 ll knapsack01(vector&lt;int&gt;&amp; weight, vector&lt;ll&gt;&amp; value, int W) {
@@ -1557,8 +1647,8 @@ int LIS(vector&lt;ll&gt;&amp; a) {
 }
 // Digit DP: đếm số trong [0, N] không chứa chữ số c
 ll count_without_digit(string N, int c) {
-    vector&lt;vector&lt;vector&lt;ll&gt;&gt;&gt; memo(sz(N) + 1, vector&lt;vector&lt;ll&gt;&gt;(2, vector&lt;ll&gt;(2,
-        -1)));
+    vector&lt;vector&lt;vector&lt;ll&gt;&gt;&gt; memo(sz(N) + 1, vector&lt;vector&lt;ll&gt;&gt;(2,
+        vector&lt;ll&gt;(2, -1)));
     function&lt;ll(int, int, int)&gt; dfs = [&amp;](int i, int tight, int started) -&gt; ll {
         if (i == sz(N)) return 1;
         ll&amp; ans = memo[i][tight][started];
@@ -1572,7 +1662,7 @@ ll count_without_digit(string N, int c) {
     };
     return dfs(0, 1, 0);
 }</code></pre>
-<div class="algo-badge" id="algo-52"><span class="badge-num">52</span></div>
+<div class="algo-badge" id="algo-53"><span class="badge-num">53</span></div>
 <pre><code>// 3. BASIC GEOMETRY
 struct Point {
     ld x, y;
@@ -1599,7 +1689,8 @@ bool segments_intersect(Point a, Point b, Point c, Point d) {
     return x != y &amp;&amp; z != t;
 }
 vector&lt;Point&gt; convex_hull(vector&lt;Point&gt; p) {
-    sort(all(p), [](Point a, Point b) { return a.x != b.x ? a.x &lt; b.x : a.y &lt; b.y; });
+    sort(all(p), [](Point a, Point b) { return a.x != b.x ? a.x &lt; b.x : a.y &lt;
+        b.y; });
     p.erase(unique(all(p), [](Point a, Point b) {
         return abs(a.x - b.x) &lt; 1e-12 &amp;&amp; abs(a.y - b.y) &lt; 1e-12;
     }), p.end());
@@ -1612,8 +1703,8 @@ vector&lt;Point&gt; convex_hull(vector&lt;Point&gt; p) {
     }
     int lower = sz(h);
     for (int i = sz(p) - 2; i &gt;= 0; i--) {
-        while (sz(h) &gt; lower &amp;&amp; cross(h.back() - h[sz(h) - 2], p[i] - h.back()) &lt;= 0)
-            h.pop_back();
+        while (sz(h) &gt; lower &amp;&amp; cross(h.back() - h[sz(h) - 2], p[i] - h.back())
+            &lt;= 0) h.pop_back();
         h.pb(p[i]);
     }
     h.pop_back();
@@ -1635,7 +1726,7 @@ bool point_in_polygon(Point p, vector&lt;Point&gt;&amp; poly) {
     }
     return inside;
 }</code></pre>
-<div class="algo-badge" id="algo-53"><span class="badge-num">53</span></div>
+<div class="algo-badge" id="algo-54"><span class="badge-num">54</span></div>
 <pre><code>// 4. MONOTONIC STACK / QUEUE
 vector&lt;int&gt; next_greater(vector&lt;ll&gt;&amp; a) {
     int n = sz(a); vi ans(n, -1), st;
@@ -1656,7 +1747,7 @@ vector&lt;ll&gt; sliding_min(vector&lt;ll&gt;&amp; a, int k) {
     }
     return ans;
 }</code></pre>
-<div class="algo-badge" id="algo-54"><span class="badge-num">54</span></div>
+<div class="algo-badge" id="algo-55"><span class="badge-num">55</span></div>
 <pre><code>// 5. BITMASK DP / SOS DP
 void sos_dp(vll&amp; dp) {
     int n = __lg(sz(dp));
@@ -1664,8 +1755,8 @@ void sos_dp(vll&amp; dp) {
         for (int mask = 0; mask &lt; sz(dp); mask++)
             if (mask &amp; (1 &lt;&lt; bit)) dp[mask] += dp[mask ^ (1 &lt;&lt; bit)];
 }
-pair&lt;ll, ll&gt; min_cost_max_flow(int n, int s, int t, vector&lt;tuple&lt;int, int, ll, ll&gt;&gt;&amp;
-    edges) {
+pair&lt;ll, ll&gt; min_cost_max_flow(int n, int s, int t, vector&lt;tuple&lt;int, int, ll,
+    ll&gt;&gt;&amp; edges) {
     struct MCEdge { int to, rev; ll cap, cost; };
     vector&lt;vector&lt;MCEdge&gt;&gt; g(n);
     auto add_edge = [&amp;](int u, int v, ll cap, ll cost) {
@@ -1689,7 +1780,8 @@ pair&lt;ll, ll&gt; min_cost_max_flow(int n, int s, int t, vector&lt;tuple&lt;int
         }
         if (dist[t] == LINF) break;
         ll flow = LINF;
-        for (int v = t; v != s; v = pv[v]) flow = min(flow, g[pv[v]][pe[v]].cap);
+        for (int v = t; v != s; v = pv[v]) flow = min(flow,
+            g[pv[v]][pe[v]].cap);
         for (int v = t; v != s; v = pv[v]) {
             auto&amp; e = g[pv[v]][pe[v]];
             e.cap -= flow; g[v][e.rev].cap += flow;
@@ -1698,7 +1790,7 @@ pair&lt;ll, ll&gt; min_cost_max_flow(int n, int s, int t, vector&lt;tuple&lt;int
     }
     return {total_flow, total_cost};
 }</code></pre>
-<div class="algo-badge" id="algo-55"><span class="badge-num">55</span></div>
+<div class="algo-badge" id="algo-56"><span class="badge-num">56</span></div>
 <pre><code>// 6. GAUSSIAN ELIMINATION
 // Giải hệ Ax = b; trả về nghiệm, false nếu vô nghiệm.
 bool gaussian(vector&lt;vector&lt;ld&gt;&gt; a, vector&lt;ld&gt;&amp; ans) {
@@ -1726,7 +1818,7 @@ bool gaussian(vector&lt;vector&lt;ld&gt;&gt; a, vector&lt;ld&gt;&amp; ans) {
         ans[i] = a[where[i]][m] / a[where[i]][i];
     return true;
 }</code></pre>
-<div class="algo-badge" id="algo-56"><span class="badge-num">56</span></div>
+<div class="algo-badge" id="algo-57"><span class="badge-num">57</span></div>
 <pre><code>// 7. FFT POLYNOMIAL MULTIPLICATION
 using cd = complex&lt;ld&gt;;
 const ld PI = acosl(-1);
@@ -1760,7 +1852,7 @@ vector&lt;ll&gt; multiply(vector&lt;ll&gt; a, vector&lt;ll&gt; b) {
     for (int i = 0; i &lt; sz(res); i++) res[i] = llround(fa[i].real());
     return res;
 }</code></pre>
-<div class="algo-badge" id="algo-57"><span class="badge-num">57</span></div>
+<div class="algo-badge" id="algo-58"><span class="badge-num">58</span></div>
 <pre><code>// 2. DINIC&#x27;S ALGORITHM (MAX FLOW)
 struct Edge {
     int to;ll cap;  // Khả năng thông qua
@@ -1849,16 +1941,18 @@ void solve() {
 </section>
 <aside class="appendix">
 <h1>Algorithm Index</h1>
+<h2>Base template</h2>
+<ul class="algo-list"><li><span class="idx-num">1</span><a href="#algo-1">Fast I/O (fread)</a></li></ul>
 <h2>Math &amp; Number Theory</h2>
-<ul class="algo-list"><li><span class="idx-num">1</span><a href="#algo-1">Catalan</a></li><li><span class="idx-num">2</span><a href="#algo-2">Stars and bars</a></li><li><span class="idx-num">3</span><a href="#algo-3">Basic</a></li><li><span class="idx-num">4</span><a href="#algo-4">Binary Exponentiation</a></li><li><span class="idx-num">5</span><a href="#algo-5">Sieve</a></li><li><span class="idx-num">6</span><a href="#algo-6">Modular Combinatorics</a></li><li><span class="idx-num">7</span><a href="#algo-7">Euler Phi</a></li><li><span class="idx-num">8</span><a href="#algo-8">Extended GCD (for non-prime MOD)</a></li><li><span class="idx-num">9</span><a href="#algo-9">Lucas Theorem (MOD must be prime)</a></li><li><span class="idx-num">10</span><a href="#algo-10">Chinese Remainder Theorem</a></li><li><span class="idx-num">11</span><a href="#algo-11">Miller Rabin</a></li></ul>
+<ul class="algo-list"><li><span class="idx-num">2</span><a href="#algo-2">Catalan</a></li><li><span class="idx-num">3</span><a href="#algo-3">Stars and bars</a></li><li><span class="idx-num">4</span><a href="#algo-4">Basic</a></li><li><span class="idx-num">5</span><a href="#algo-5">Binary Exponentiation</a></li><li><span class="idx-num">6</span><a href="#algo-6">Sieve</a></li><li><span class="idx-num">7</span><a href="#algo-7">Modular Combinatorics</a></li><li><span class="idx-num">8</span><a href="#algo-8">Euler Phi</a></li><li><span class="idx-num">9</span><a href="#algo-9">Extended GCD (for non-prime MOD)</a></li><li><span class="idx-num">10</span><a href="#algo-10">Lucas Theorem (MOD must be prime)</a></li><li><span class="idx-num">11</span><a href="#algo-11">Chinese Remainder Theorem</a></li><li><span class="idx-num">12</span><a href="#algo-12">Miller Rabin</a></li></ul>
 <h2>Data Structures</h2>
-<ul class="algo-list"><li><span class="idx-num">12</span><a href="#algo-12">Fenwick Tree (BIT)</a></li><li><span class="idx-num">13</span><a href="#algo-13">Segment Tree</a></li><li><span class="idx-num">14</span><a href="#algo-14">Segment Tree with Lazy Propagation</a></li><li><span class="idx-num">15</span><a href="#algo-15">Sparse Table (for RMQ / GCD / etc.)</a></li><li><span class="idx-num">16</span><a href="#algo-16">DSU ROLLBACK</a></li><li><span class="idx-num">17</span><a href="#algo-17">PERSISTENT SEGMENT TREE</a></li><li><span class="idx-num">18</span><a href="#algo-18">LICHAO TREE (Convex-Hull trick)</a></li></ul>
+<ul class="algo-list"><li><span class="idx-num">13</span><a href="#algo-13">Fenwick Tree (BIT)</a></li><li><span class="idx-num">14</span><a href="#algo-14">Segment Tree</a></li><li><span class="idx-num">15</span><a href="#algo-15">Segment Tree with Lazy Propagation</a></li><li><span class="idx-num">16</span><a href="#algo-16">Sparse Table (for RMQ / GCD / etc.)</a></li><li><span class="idx-num">17</span><a href="#algo-17">DSU ROLLBACK</a></li><li><span class="idx-num">18</span><a href="#algo-18">PERSISTENT SEGMENT TREE</a></li><li><span class="idx-num">19</span><a href="#algo-19">LICHAO TREE (Convex-Hull trick)</a></li></ul>
 <h2>Graphs</h2>
-<ul class="algo-list"><li><span class="idx-num">19</span><a href="#algo-19">TREE DP + REROOTING DP</a></li><li><span class="idx-num">20</span><a href="#algo-20">CENTROID DECOMPOSITION</a></li><li><span class="idx-num">21</span><a href="#algo-21">HOPCROFT-KARP (BIPARTITE MATCHING)</a></li><li><span class="idx-num">22</span><a href="#algo-22">DSU (DISJOINT SET UNION) / UNION-FIND</a></li><li><span class="idx-num">23</span><a href="#algo-23">DFS (DEPTH FIRST SEARCH)</a></li><li><span class="idx-num">24</span><a href="#algo-24">BFS (BREADTH FIRST SEARCH)</a></li><li><span class="idx-num">25</span><a href="#algo-25">DIJKSTRA (ĐƯỜNG ĐI NGẮN NHẤT)</a></li><li><span class="idx-num">26</span><a href="#algo-26">BELLMAN-FORD</a></li><li><span class="idx-num">27</span><a href="#algo-27">KRUSKAL (MINIMUM SPANNING TREE)</a></li><li><span class="idx-num">28</span><a href="#algo-28">0-1 BFS</a></li><li><span class="idx-num">29</span><a href="#algo-29">FLOYD-WARSHALL</a></li><li><span class="idx-num">30</span><a href="#algo-30">SCC (KOSARAJU)</a></li><li><span class="idx-num">31</span><a href="#algo-31">BRIDGES AND ARTICULATION POINTS</a></li><li><span class="idx-num">32</span><a href="#algo-32">BIPARTITE MATCHING (KUHN)</a></li><li><span class="idx-num">33</span><a href="#algo-33">HEAVY-LIGHT DECOMPOSITION</a></li><li><span class="idx-num">34</span><a href="#algo-34">2-SAT</a></li><li><span class="idx-num">35</span><a href="#algo-35">TOPOLOGICAL SORT (KAHN&#x27;S ALGORITHM)</a></li><li><span class="idx-num">36</span><a href="#algo-36">LCA</a></li><li><span class="idx-num">37</span><a href="#algo-37">Euler tour</a></li><li><span class="idx-num">38</span><a href="#algo-38">Cho đồ thị không trọng số (DFS, BFS, TopoSort)</a></li><li><span class="idx-num">39</span><a href="#algo-39">Cho đồ thị có trọng số (Dijkstra)</a></li><li><span class="idx-num">40</span><a href="#algo-40">Cho Kruskal</a></li></ul>
+<ul class="algo-list"><li><span class="idx-num">20</span><a href="#algo-20">TREE DP + REROOTING DP</a></li><li><span class="idx-num">21</span><a href="#algo-21">CENTROID DECOMPOSITION</a></li><li><span class="idx-num">22</span><a href="#algo-22">HOPCROFT-KARP (BIPARTITE MATCHING)</a></li><li><span class="idx-num">23</span><a href="#algo-23">DSU (DISJOINT SET UNION) / UNION-FIND</a></li><li><span class="idx-num">24</span><a href="#algo-24">DFS (DEPTH FIRST SEARCH)</a></li><li><span class="idx-num">25</span><a href="#algo-25">BFS (BREADTH FIRST SEARCH)</a></li><li><span class="idx-num">26</span><a href="#algo-26">DIJKSTRA (ĐƯỜNG ĐI NGẮN NHẤT)</a></li><li><span class="idx-num">27</span><a href="#algo-27">BELLMAN-FORD</a></li><li><span class="idx-num">28</span><a href="#algo-28">KRUSKAL (MINIMUM SPANNING TREE)</a></li><li><span class="idx-num">29</span><a href="#algo-29">0-1 BFS</a></li><li><span class="idx-num">30</span><a href="#algo-30">FLOYD-WARSHALL</a></li><li><span class="idx-num">31</span><a href="#algo-31">SCC (KOSARAJU)</a></li><li><span class="idx-num">32</span><a href="#algo-32">BRIDGES AND ARTICULATION POINTS</a></li><li><span class="idx-num">33</span><a href="#algo-33">BIPARTITE MATCHING (KUHN)</a></li><li><span class="idx-num">34</span><a href="#algo-34">HEAVY-LIGHT DECOMPOSITION</a></li><li><span class="idx-num">35</span><a href="#algo-35">2-SAT</a></li><li><span class="idx-num">36</span><a href="#algo-36">TOPOLOGICAL SORT (KAHN&#x27;S ALGORITHM)</a></li><li><span class="idx-num">37</span><a href="#algo-37">LCA</a></li><li><span class="idx-num">38</span><a href="#algo-38">Euler tour</a></li><li><span class="idx-num">39</span><a href="#algo-39">Cho đồ thị không trọng số (DFS, BFS, TopoSort)</a></li><li><span class="idx-num">40</span><a href="#algo-40">Cho đồ thị có trọng số (Dijkstra)</a></li><li><span class="idx-num">41</span><a href="#algo-41">Cho Kruskal</a></li></ul>
 <h2>String Algorithms</h2>
-<ul class="algo-list"><li><span class="idx-num">41</span><a href="#algo-41">STRING HASHING (DOUBLE HASHING)</a></li><li><span class="idx-num">42</span><a href="#algo-42">AHO-CORASICK</a></li><li><span class="idx-num">43</span><a href="#algo-43">SUFFIX AUTOMATON</a></li><li><span class="idx-num">44</span><a href="#algo-44">KMP (KNUTH-MORRIS-PRATT)</a></li><li><span class="idx-num">45</span><a href="#algo-45">Z-ALGORITHM</a></li><li><span class="idx-num">46</span><a href="#algo-46">TRIE (PREFIX TREE)</a></li><li><span class="idx-num">47</span><a href="#algo-47">MANACHER&#x27;S ALGORITHM</a></li><li><span class="idx-num">48</span><a href="#algo-48">SUFFIX ARRAY (O(N log N))</a></li><li><span class="idx-num">49</span><a href="#algo-49">LCP ARRAY (O(N)) - Kasai&#x27;s Algorithm</a></li></ul>
+<ul class="algo-list"><li><span class="idx-num">42</span><a href="#algo-42">STRING HASHING (DOUBLE HASHING)</a></li><li><span class="idx-num">43</span><a href="#algo-43">AHO-CORASICK</a></li><li><span class="idx-num">44</span><a href="#algo-44">SUFFIX AUTOMATON</a></li><li><span class="idx-num">45</span><a href="#algo-45">KMP (KNUTH-MORRIS-PRATT)</a></li><li><span class="idx-num">46</span><a href="#algo-46">Z-ALGORITHM</a></li><li><span class="idx-num">47</span><a href="#algo-47">TRIE (PREFIX TREE)</a></li><li><span class="idx-num">48</span><a href="#algo-48">MANACHER&#x27;S ALGORITHM</a></li><li><span class="idx-num">49</span><a href="#algo-49">SUFFIX ARRAY (O(N log N))</a></li><li><span class="idx-num">50</span><a href="#algo-50">LCP ARRAY (O(N)) - Kasai&#x27;s Algorithm</a></li></ul>
 <h2>Advanced Topics</h2>
-<ul class="algo-list"><li><span class="idx-num">50</span><a href="#algo-50">MATRIX EXPONENTIATION</a></li><li><span class="idx-num">51</span><a href="#algo-51">BASIC DP</a></li><li><span class="idx-num">52</span><a href="#algo-52">BASIC GEOMETRY</a></li><li><span class="idx-num">53</span><a href="#algo-53">MONOTONIC STACK / QUEUE</a></li><li><span class="idx-num">54</span><a href="#algo-54">BITMASK DP / SOS DP</a></li><li><span class="idx-num">55</span><a href="#algo-55">GAUSSIAN ELIMINATION</a></li><li><span class="idx-num">56</span><a href="#algo-56">FFT POLYNOMIAL MULTIPLICATION</a></li><li><span class="idx-num">57</span><a href="#algo-57">DINIC&#x27;S ALGORITHM (MAX FLOW)</a></li></ul>
+<ul class="algo-list"><li><span class="idx-num">51</span><a href="#algo-51">MATRIX EXPONENTIATION</a></li><li><span class="idx-num">52</span><a href="#algo-52">BASIC DP</a></li><li><span class="idx-num">53</span><a href="#algo-53">BASIC GEOMETRY</a></li><li><span class="idx-num">54</span><a href="#algo-54">MONOTONIC STACK / QUEUE</a></li><li><span class="idx-num">55</span><a href="#algo-55">BITMASK DP / SOS DP</a></li><li><span class="idx-num">56</span><a href="#algo-56">GAUSSIAN ELIMINATION</a></li><li><span class="idx-num">57</span><a href="#algo-57">FFT POLYNOMIAL MULTIPLICATION</a></li><li><span class="idx-num">58</span><a href="#algo-58">DINIC&#x27;S ALGORITHM (MAX FLOW)</a></li></ul>
 </aside>
 </body>
 </html>

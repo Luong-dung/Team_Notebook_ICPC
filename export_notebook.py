@@ -56,13 +56,13 @@ def render_code_with_badges(code: str, counter: int) -> tuple[str, list[str], in
         if buf:
             rendered_lines = []
             for line in "".join(buf).splitlines():
-                if len(line) <= 88:
+                if len(line) <= 80:
                     rendered_lines.append(line)
                     continue
                 leading = re.match(r"^\s*", line).group()
                 wrapped = textwrap.wrap(
                     line,
-                    width=88,
+                    width=80,
                     initial_indent="",
                     subsequent_indent=leading + "    ",
                     break_long_words=True,
@@ -271,6 +271,17 @@ pre {{
   margin: 0;
   white-space: pre;
   overflow-x: visible;
+}}
+@media print {{
+  .section + .section {{
+    break-before: page;
+  }}
+  pre {{
+    font: 8pt/1.1 "Cascadia Mono", "Consolas", monospace;
+  }}
+  pre code {{
+    font: inherit;
+  }}
 }}
 </style>
 </head>
